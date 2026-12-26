@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Pagando mico</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="HY System">
 <meta name="description" content="Joguinhos para animar o rolê com um celular só.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffcf1a">
@@ -48,6 +49,7 @@ h2:focus-visible{outline:0;box-shadow:none}
 .tile{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:24px;box-shadow:none}
 .tile b{font-weight:400;font-size:25px;display:block}
 .tile span span{font:600 16px/1.35 Nunito,sans-serif;display:block;margin-top:3px}
+footer{margin-top:32px;text-align:center;font-size:15px;line-height:1.5}footer b{font:400 20px "Lilita One",sans-serif;color:var(--sun)}
 /* jogo */
 #app{min-height:100%;display:flex;flex-direction:column}
 .stage{flex:1 0 auto;display:flex;flex-direction:column;padding:12px max(4vw,16px) 28px}
@@ -229,7 +231,7 @@ function home(){
  <div class="crew">${S.p.map((p,i)=>`<div class="kid">${ape(p.c,p.m&&p.m===Math.max(...S.p.map(q=>q.m))?'oh':'ha')}<input id="n${i}" maxlength="14" autocomplete="off" aria-label="Nome da pessoa ${i+1}" placeholder="Mico ${i+1}" value="${esc(p.n)}"><small>${p.m?micos(p.m):'Sem mico'}</small>${S.p.length>2?`<button class="x" data-a="del:${i}" aria-label="Tirar ${N(i)}">×</button>`:''}</div>`).join('')}</div>
  <div class="bar">${S.p.length<8?btn('add','Mais uma pessoa',''):''}${btn('score','Placar','')}${btn('mute',S.mute?'Ligar som':'Desligar som','')}</div></section>
  <section class="games"><h2>Bora jogar o quê?</h2><div class="grid">${GAMES.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="play:${i}" ${can(g)?'':'disabled'}>${g.pic()}<span><b>${g.t}</b><span>${can(g)?g.d:'Este precisa de pelo menos 3 pessoas.'}</span></span></button>`).join('')}</div><h2 style="margin-top:30px">Sozinho, pra passar o tempo</h2><div class="grid">${SOLO.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="solo:${i}">${g.pic()}<span><b>${g.t}</b><span>${g.d()}</span></span></button>`).join('')}</div>
- <div class="bar">${btn('any','Sorteia um jogo','')}${btn('end','Encerrar e ver quem perdeu','')}</div></section>`,
+ <div class="bar">${btn('any','Sorteia um jogo','')}${btn('end','Encerrar e ver quem perdeu','')}</div><footer>Feito pela <b>HY System</b><br>© 2026 HY System. Todos os direitos reservados.</footer></section>`,
  {play:i=>GAMES[i].f(),solo:i=>SOLO[i].f(),any(){const l=GAMES.filter(can);l[draw('game'+l.length,l.length)].f()},end:final,score,
   mute(){S.mute=!S.mute;save();home()},
   add(){const used=S.p.map(p=>p.c);S.p.push({n:'',m:0,c:COL.findIndex((_,c)=>!used.includes(c))});save();home();document.getElementById('n'+(S.p.length-1)).focus()},

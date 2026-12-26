@@ -108,6 +108,12 @@ footer{margin-top:32px;text-align:center;font-size:15px;line-height:1.5}footer b
 .calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .calls button{min-height:48px;font-size:17px;padding:8px 10px}
 .calls .hot{background:var(--pink)}
+.mesa .vira{border-right:2px dashed #fff8;padding-right:8px;width:76px}.cz{font-size:20px}.cz b,.cz2 b{font:400 1.5em/1 "Lilita One",sans-serif}.tru .cz2{margin-top:-6px;font-weight:800}
+.hand .cg{box-shadow:0 0 0 5px #ffcf1a}.hand .cg[aria-pressed=true]{box-shadow:0 0 0 5px #ffcf1a,0 0 0 9px var(--ink)}
+.pilha{position:relative;width:150px;height:128px}.pilha i{position:absolute;left:0;width:150px;height:30px;border-radius:12px;background:#c42b48;border:2px solid var(--ink);border-bottom:4px solid #fffdf5;transition:bottom .15s}
+#corte{width:100%;max-width:340px;height:44px;accent-color:var(--ink)}
+.monte{width:104px;padding:0;background:none;box-shadow:6px 6px 0 #fffdf5,8px 8px 0 var(--ink);border-radius:12px}
+.maos{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;width:100%;font-weight:800;font-size:14px}.maos div{background:#fff6;border-radius:14px;padding:8px 4px;overflow-wrap:anywhere}.maos .vez{outline:4px solid var(--ink)}.maos span{display:flex;justify-content:center;height:44px}.maos svg{width:28px;margin:0 -4px}
 details{width:100%;text-align:left;background:#fff6;border-radius:16px;padding:0 14px}
 summary{min-height:44px;padding:10px 0;font-weight:800;cursor:pointer}details p{padding-bottom:12px;font-size:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -553,11 +559,90 @@ function corda(){const T='Pula-corda';
  requestAnimationFrame(loop)}
 
 const SOLO=[
-{t:'Truco contra o computador',d:()=>'Ele também blefa. Partida até 12 ou 24.',bg:TRU,f:()=>truco(1),pic:()=>ape(6,'sp',-1)},
+{t:'Truco contra o computador',d:()=>'Com coringa virado. Ele também blefa.',bg:TRU,f:()=>trucoCor(1),pic:()=>ape(6,'sp',-1)},
 {t:'Sinuca sozinho',d:()=>'Limpe a mesa com menos tacadas.'+(rec().pool2?` Recorde: ${rec().pool2}.`:''),bg:'#ffb52e',f:()=>sinuca(1),pic:()=>TABLE},
 {t:'Pula-corda',d:()=>'Toque na hora certa. A corda só acelera.'+(rec().rope?` Recorde: ${rec().rope}.`:''),bg:COR,f:corda,pic:()=>ape(3,'ha',7)}];
+// 10 truco com coringa virado (manilha): corte, carta pro amigo, dar as cartas. Regras puras, estado em JSON.
+/*CORINGA*/
+const LV=[1,3,6,9,12],nxL=l=>LV[LV.indexOf(l)+1],GN={3:'Truco',6:'Seis',9:'Nove',12:'Doze'},SEQ=[4,5,6,7,10,11,12,1,2,3],FN=[1,3,0,2];
+const forca=(g,c)=>c[0]===g.cor?20+FN[c[1]]:1+SEQ.indexOf(c[0]);
+function maoNova(g){const d=[];for(let t=0;t<4;t++)for(const n of SEQ)d.push([n,t]);for(let i=39;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ const n=g.seats.length;return Object.assign(g,{deck:d,ph:'cut',cutter:(g.dealer+n-1)%n,mao:(g.dealer+1)%n,peek:null,dealt:0,low:false,hands:g.seats.map(()=>[]),table:[],prev:null,used:[],tricks:[],lvl:1,right:null,tp:null,noT:false,blind:false,vira:null,cor:null,log:[],handEnd:false})}
+const novoTruco=(seats,keep)=>maoNova({seats,keep,score:[0,0],dealer:0,over:null});
+// corta em k: quem corta vê as duas cartas de baixo do monte levantado (só com 4 pessoas)
+function corta(g,k){const up=g.deck.slice(0,k);let see=[];if(g.seats.length===4)see=up.splice(-2).reverse();g.deck=[...g.deck.slice(k),...up];g.peek=see;g.ph=see.length?'peek':'deal'}
+function carta2(g,i){const back=c=>g.deck.splice(3+Math.floor(Math.random()*(g.deck.length-6)),0,c),c=g.cutter;g.peek.forEach((x,j)=>{if(i!==null&&j===i)g.hands[(c+2)%4].push(x);else if(i!==null&&g.keep)g.hands[c].push(x);else back(x)});g.gave=i!==null;g.peek=null;g.ph='deal'}
+function daUm(g){const h=g.hands[(g.mao+g.dealt)%g.seats.length];while(h.length<3)h.push(g.low?g.deck.pop():g.deck.shift());if(++g.dealt===g.seats.length)g.ph='vira'}
+function vira(g){g.vira=g.deck.shift();g.cor=SEQ[(SEQ.indexOf(g.vira[0])+1)%10];g.lead=g.turn=g.mao;const a=g.score[0]===11,b=g.score[1]===11;g.ph='play';if(a&&b)g.noT=g.blind=true;else if(a||b){g.noT=true;g.ph='onze';g.onze=a?0:1}}
+const quemAge=g=>g.ph==='onze'?(g.mao%2===g.onze?g.mao:(g.mao+1)%g.seats.length):g.tp?g.tp.to:g.turn;
+function opcoes(g){const s=quemAge(g);if(g.ph==='onze')return ['vou','corro'];if(g.tp){const o=['tq','tn'];if(nxL(g.lvl)<12)o.push('up');return o}
+ const o=g.hands[s].map((_,i)=>'c'+i);if(g.tricks.length&&!g.blind)o.push(...g.hands[s].map((_,i)=>'x'+i));if(!g.noT&&g.lvl<12&&(g.right===null||g.right===s%2))o.push('truco');return o}
+function ponto(g,t,n,why){g.log.push(why+': +'+n);g.score[t]=Math.min(12,g.score[t]+n);g.handEnd=true;if(g.score[t]>=12)g.over=t}
+// quem levou a mão: 0 ou 1, null se falta rodada, -1 se empatou tudo
+function levou(t){const w=t.filter(x=>x>=0);for(const k of [0,1])if(w.filter(x=>x===k).length===2)return k;if(t.length>1&&t.includes(-1)&&w.length)return w[0];return t.length===3?(w.length?w[0]:-1):null}
+function rodada(g,tb){const m=Math.max(...tb.map(x=>x.h?0:forca(g,x.c))),w=tb.filter(x=>(x.h?0:forca(g,x.c))===m);return w.some(x=>x.s%2!==w[0].s%2)?null:w[0].s}
+function joga(g,k,name){const s=quemAge(g),me=name(s),T=s%2;
+ if(k==='vou'){g.ph='play';g.lvl=3;g.log.push('O time de '+me+' vai jogar a mão de onze, valendo 3')}
+ else if(k==='corro')ponto(g,1-T,1,'O time de '+me+' correu da mão de onze');
+ else if(k==='truco'){g.tp={by:s,to:(s+1)%g.seats.length};g.log.push(me+' gritou '+GN[nxL(g.lvl)].toLowerCase())}
+ else if(k==='up'){g.lvl=nxL(g.lvl);g.tp={by:s,to:g.tp.by};g.log.push(me+' quis e gritou '+GN[nxL(g.lvl)].toLowerCase())}
+ else if(k==='tq'){g.lvl=nxL(g.lvl);g.right=T;g.tp=null;g.log.push(me+' aceitou. A mão vale '+g.lvl)}
+ else if(k==='tn'){const by=g.tp.by%2;g.tp=null;ponto(g,by,g.lvl,me+' correu do '+GN[nxL(g.lvl)].toLowerCase())}
+ else{const c=g.hands[s].splice(+k[1],1)[0],h=k[0]==='x';g.table.push({s,c,h});g.log.push(me+' jogou '+(h?'uma carta coberta':cardName(c)));
+  if(g.table.length<g.seats.length)g.turn=(s+1)%g.seats.length;
+  else{const w=rodada(g,g.table);g.tricks.push(w===null?-1:w%2);g.used.push(...g.table.filter(x=>!x.h).map(x=>x.c));g.prev={cards:g.table,win:w??-1};g.table=[];if(w!==null)g.lead=w;g.turn=g.lead;g.log.push(w===null?'Rodada empatada':name(w)+' levou a rodada');
+   const l=levou(g.tricks);if(l===-1){g.handEnd=true;g.log.push('Empatou tudo, ninguém marca')}else if(l!==null)ponto(g,l,g.lvl,'Mão ganha')}}
+ return g}
+// computador: só usa as cartas dele e o que já apareceu
+function simula(g,h){h=h.map(x=>x.slice());let t=g.tricks.slice(),tb=g.table.slice(),turn=g.turn,lead=g.lead,l;while((l=levou(t))===null){const m=h[turn].sort((a,b)=>forca(g,a)-forca(g,b));let i=m.length-1;if(tb.length){const p=tb[0].h?0:forca(g,tb[0].c),j=m.findIndex(c=>forca(g,c)>p);i=j<0?0:j}tb.push({s:turn,c:m.splice(i,1)[0]});turn=1-turn;if(tb.length===2){const w=rodada(g,tb);t.push(w===null?-1:w);if(w!==null)lead=w;turn=lead;tb=[]}}return l}
+function sorte(g,s,ci,n=140){const seen=new Set([...g.hands[s],...g.table.filter(x=>!x.h).map(x=>x.c),...g.used,...(g.mine||[]),g.vira].map(String)),d=[];for(let t=0;t<4;t++)for(const v of SEQ)if(!seen.has(v+','+t))d.push([v,t]);const q=g.hands[1-s].length;let ok=0;
+ for(let k=0;k<n;k++){for(let i=0;i<q;i++){const j=i+Math.floor(Math.random()*(d.length-i));[d[i],d[j]]=[d[j],d[i]]}const h=[];h[s]=g.hands[s].slice();h[1-s]=d.slice(0,q);let v={cor:g.cor,tricks:g.tricks,table:g.table,turn:g.tp?g.turn:s,lead:g.lead};
+  if(ci!==undefined){const c=h[s].splice(ci,1)[0],tb=[...g.table,{s,c}];v={...v,table:tb,turn:1-s};if(tb.length===2){const w=rodada(g,tb);v={...v,tricks:[...g.tricks,w===null?-1:w],table:[],lead:w??g.lead,turn:w??g.lead}}}
+  const l=simula(v,h);ok+=l===s?1:l===-1?.4:0}return ok/n}
+function robo(g){const s=quemAge(g),o=opcoes(g),R=Math.random();if(g.ph==='onze')return sorte(g,s)>.42?'vou':'corro';if(g.blind)return 'c0';
+ if(g.tp){const p=sorte(g,s);return p>.76&&o.includes('up')&&R<.7?'up':p>.42||R<.06?'tq':'tn'}
+ const c=g.hands[s].map((x,i)=>({i,p:sorte(g,s,i),w:forca(g,x)})).sort((a,b)=>Math.abs(b.p-a.p)>.04?b.p-a.p:a.w-b.w)[0];return o.includes('truco')&&((c.p>.7&&R<.65)||R<.05)?'truco':'c'+c.i}
+/*END*/
+const VERSO='<svg viewBox="0 0 100 150" aria-label="Carta virada para baixo" role="img"><rect x="1" y="1" width="98" height="148" rx="12" fill="#fffdf5" stroke="#2f0f45" stroke-width="2"/><rect x="9" y="9" width="82" height="132" rx="7" fill="#c42b48"/><g fill="none" stroke="#ff9db0" stroke-width="4"><path d="M50 22 78 75 50 128 22 75Z"/><path d="M50 46 65 75 50 104 35 75Z"/></g></svg>';
+const REGRAS=`<details><summary>Ordem das cartas e regras</summary><p>O coringa é a carta que vem depois da virada. Virou 7, o coringa é o 10. Virou 3, é o 4. Entre os coringas, ganha paus, depois copas, espadas e ouros.</p><p>As outras, da mais forte para a mais fraca: 3, 2, 1, 12, 11, 10, 7, 6, 5 e 4.</p><p>Ganha a mão quem levar duas das três rodadas. Empatou a primeira, vale a segunda. Empatou outra, vale quem ganhou a primeira. Empatou tudo, ninguém marca.</p><p>Truco vale 3, depois 6, 9 e 12. Quem corre entrega o valor de antes. Com 11 pontos, o time vê as cartas e escolhe se joga valendo 3. Se os dois têm 11, todo mundo joga no escuro. A partida vai até 12.</p></details>`;
+function trucoCor(solo){solo=solo===1;const T='Truco',K=solo?'trMs':'trM';let who=solo?[0,-1]:all();const ids=S.p.map(p=>p.d);
+ const setup=()=>{S.p=by(ids);const tm=t=>list(who.filter((_,i)=>i%2===t).map(N)),o=S[K],old=o&&by(o.ids).length===o.ids.length?o:null,kp=()=>'A outra carta do corte: '+(S.cf?'fica com quem cortou':'volta pro baralho');
+  stage(TRU,T,`${pic(ape(6,'sp',-1),'mini')}${H(solo?'Você contra o computador':tm(0)+' contra '+tm(1))}<p>${solo?(rec().tw||rec().tl?`Placar: você ${rec().tw||0}, computador ${rec().tl||0}.`:'Ele blefa, então desconfie.'):who.length>2?'Sentem intercalados: '+list(who.map(N))+'. Quem corta vê duas cartas e pode dar uma pro amigo.':'Um contra um. A tela esconde as cartas na hora de passar o celular.'}</p>${btn('go','Começar, até 12 pontos')}${old?btn('cont',`Continuar a partida de ${old.score.join(' a ')}`,'full'):''}${who.length>2?btn('mix','Sortear os times','full')+btn('keep',kp(),'full'):''}${REGRAS}`,
+  {mix(){for(let i=who.length-1;i>0;i--){const j=rnd(i+1);[who[i],who[j]]=[who[j],who[i]]}setup()},keep(_,b){S.cf=!S.cf;save();b.textContent=kp()},go(){const g=novoTruco(who,!!S.cf);g.ids=ids;g.dealer=rnd(who.length);maoNova(g);play(g)},cont(){S.p=by(old.ids);play(old)}})};
+ function play(g){let holder=solo?0:null;const nmS=s=>nm(g.seats[s]),NS=s=>N(g.seats[s]),bot=s=>g.seats[s]===-1,team=t=>list(g.seats.filter((_,i)=>i%2===t).map(N));
+  const sc=s=>`<div class="sc">${[0,1].map(t=>`<div class="${s!==undefined&&s%2===t?'on':''}">${team(t)}<b>${g.score[t]}</b></div>`).join('')}</div>`;
+  const mesa=()=>{const p=!g.table.length&&g.prev,cs=p?p.cards:g.table;return `<div class="mesa"><figure class="vira">${naipe(g.vira)}Virou</figure>${cs.length?cs.map(x=>`<figure class="${p&&p.win===x.s?'win':''}">${x.h?VERSO:naipe(x.c)}${NS(x.s)}</figure>`).join(''):`<span class="cz">Coringa: <b>${g.cor}</b></span>`}</div>${cs.length?`<p class="cz2">Coringa: <b>${g.cor}</b></p>`:''}`};
+  const say=n=>{const l=g.log.slice(-n).map(esc);return l.length?`<p>${l.join('. ')}.</p>`:''};
+  const put=(html,a,lock)=>{stage(TRU,g.ph==='play'?'A mão vale '+g.lvl:'Até 12',html,a,lock);app.querySelector('.mid').classList.add('tru')};
+  const auto=(f,t,ms=1200)=>{put(`${sc()}${pic(ape(6,'hm',-1),'mini')}${H(t)}`,{});later(()=>{f();go()},ms)};
+  const go=()=>{if(g.over!==null){delete S[K];if(solo)rec()[g.over?'tl':'tw']=(rec()[g.over?'tl':'tw']||0)+1;save();if(solo)return soloEnd(TRU,g.over?'O computador ganhou':'Você ganhou',`${g.score.join(' a ')}. ${esc(g.log.at(-1))}.`,setup,!g.over);
+    return result(TRU,'Truco! Vitória de '+team(g.over),g.seats.filter((_,i)=>i%2!==g.over),`${g.score.join(' a ')}. ${esc(g.log.at(-1))}.`,setup,true,'Outra partida')}
+   S[K]=g;save();
+   if(g.handEnd){holder=solo?0:null;const n=(g.dealer+1)%g.seats.length;return put(`${sc()}${mesa()}${H('Fim da mão')}<p><b>${esc(g.log.at(-1))}</b></p>${btn('nx','Próxima mão, '+NS(n)+' dá as cartas')}`,{nx(){g.dealer=n;maoNova(g);go()}},true)}
+   if(g.ph==='cut')return bot(g.cutter)?auto(()=>corta(g,8+rnd(24)),'O computador está cortando'):cut();
+   if(g.ph==='peek')return peek();
+   if(g.ph==='deal'||g.ph==='vira')return bot(g.dealer)?auto(()=>{while(g.ph==='deal')daUm(g);vira(g)},'O computador está dando as cartas'):dealer();
+   const s=quemAge(g);if(bot(s)){put(`${sc(s)}${mesa()}${say(2)}${H('O computador está pensando')}<div class="hand">${g.hands[0].map(c=>`<button disabled style="opacity:1">${g.blind?VERSO:naipe(c)}</button>`).join('')}</div>`,{});return later(()=>{const k=robo(g);if(k==='truco'||k==='up')grito();if(k[0]==='c')g.mine=[...(g.mine||[]).filter(()=>g.tricks.length),g.hands[s][+k[1]]];joga(g,k,nmS);go()},g.log.length?1300:700)}
+   s===holder?hand(s):cover(s)};
+  const grito=()=>{tone(330,.35,'sawtooth',.15,660);buzz(150)};
+  // corte: arrasta para escolher a altura
+  function cut(){const c=g.cutter;put(`${sc()}${H(NS(c)+', corta o baralho')}<p>${NS(g.dealer)} embaralhou.${g.seats.length===4?' Segure o celular só para você: vão aparecer duas cartas.':''}</p><div class="pilha" id="pl"></div><input type="range" id="corte" min="5" max="35" value="20" aria-label="Altura do corte">${btn('cut',g.seats.length===4?'Cortar e ver duas cartas':'Cortar')}`,{cut(){tone(700,.05,'triangle',.1);corta(g,+document.getElementById('corte').value);go()}});
+   const e=document.getElementById('corte'),dr=()=>{document.getElementById('pl').innerHTML=Array.from({length:20},(_,i)=>`<i style="bottom:${i*3+(i>=20-e.value/2?34:0)}px"></i>`).join('')};e.oninput=dr;dr()}
+  function peek(){const c=g.cutter,f=(c+2)%4;put(`${sc(c)}${H('Dar qual carta pra '+NS(f)+'?')}<p>${NS(c)}, só você está vendo. ${g.keep?'A outra fica com você.':'A outra volta pro meio do baralho.'}</p><div class="hand">${g.peek.map((x,i)=>`<button data-a="give:${i}" aria-label="Dar ${cardName(x)}">${naipe(x)}</button>`).join('')}</div><p>Toque na carta que vai pro seu amigo.</p>${btn('none','Não dar nenhuma','full')}`,{give(i){carta2(g,i);go()},none(){carta2(g,null);go()}},true)}
+  function dealer(){const d=g.dealer,n=g.seats.length,to=(g.mao+g.dealt)%n;put(`${sc()}${H(g.ph==='vira'?NS(d)+', vire o coringa':NS(d)+', dê as cartas')}<p>${g.ph==='vira'?'Todo mundo tem três cartas.':g.dealt?'Toque no baralho para dar para '+NS(to)+'.':(g.gave?NS(g.cutter)+' deu uma carta pro amigo. ':'')+'Por cima ou por baixo do baralho?'}</p><div class="maos">${g.seats.map((_,i)=>(g.mao+i)%n).map(s=>`<div class="${g.ph==='deal'&&s===to?'vez':''}"><span>${g.hands[s].map(()=>VERSO).join('')}</span>${NS(s)}</div>`).join('')}</div>${g.ph==='vira'?`<button class="monte" data-a="vira" aria-label="Virar o coringa">${VERSO}</button>${btn('vira','Virar o coringa')}`:g.dealt?`<button class="monte" data-a="da" aria-label="Dar três cartas">${VERSO}</button>${btn('da','Dar para '+NS(to))}`:`<div class="two">${btn('cima','Por cima','go')}${btn('baixo','Por baixo','go')}</div>`}`,
+   {da(){tone(900,.04,'triangle',.1,500);daUm(g);save();dealer()},cima(){g.low=false;daUm(g);save();dealer()},baixo(){g.low=true;daUm(g);save();dealer()},vira(){vira(g);save();tone(523,.25,'triangle',.18,1046);
+    put(`${sc()}<div class="pic pop" style="width:130px">${naipe(g.vira)}</div>${H('Coringa: '+g.cor)}<p>Virou ${cardName(g.vira)}. O mais forte é o ${cardName([g.cor,1])}.</p>${btn('ok',solo?'Jogar':'Bora jogar')}`,{ok:go},true)}})}
+  const cover=s=>put(`${sc(s)}${mesa()}${say(2)}${H('Passe o celular para '+NS(s))}<p>${g.ph==='onze'?'Mão de onze: o time vê as cartas e decide.':g.tp?'Tem um grito para responder. O time pode combinar.':g.log.length?'É a vez de jogar.':NS(s)+' começa.'}</p>${btn('see','Sou '+NS(s)+', ver minhas cartas')}`,{see(){holder=s;hand(s)}},true);
+  function hand(s){let sel=-1;const o=opcoes(g),free=o.includes('c0'),L={truco:GN[nxL(g.lvl)]+'!',up:'Aceito e peço '+(GN[nxL(nxL(g.lvl))]||'').toLowerCase()+'!',tq:'Aceito',tn:'Corro',vou:'Vamos jogar',corro:'Correr'},f=(s+2)%4,cd=(c,i)=>`<button data-a="sel:${i}" aria-pressed="false" class="${c[0]===g.cor&&!g.blind?'cg':''}" ${free?'':'disabled style="opacity:1"'}>${g.blind?VERSO:naipe(c)}</button>`;
+   const send=k=>{if(k==='truco'||k==='up')grito();joga(g,k,nmS);go()};
+   put(`${sc(s)}${mesa()}${say(solo?3:free?1:2)}${H(g.ph==='onze'?'Mão de onze: jogar valendo 3?':free?NS(s)+', sua vez':NS(s)+', o que responde?')}<div class="hand">${g.hands[s].map(cd).join('')}</div>${g.ph==='onze'&&g.seats.length===4?`<p>Cartas de ${NS(f)}</p><div class="hand" style="width:70%">${g.hands[f].map(c=>`<button disabled style="opacity:1">${naipe(c)}</button>`).join('')}</div>`:''}${g.blind?'<p>Onze a onze: todo mundo joga no escuro.</p>':''}${free?btn('jogar','Escolha uma carta'):''}<div class="calls">${o.filter(k=>L[k]).map(k=>`<button data-a="${k}" class="${['truco','up'].includes(k)?'hot':''}">${L[k]}</button>`).join('')}${o.includes('x0')?'<button data-a="esc" disabled>Jogar coberta</button>':''}</div>${REGRAS}`,
+   {...Object.fromEntries(o.filter(k=>L[k]).map(k=>[k,()=>send(k)])),sel(i){sel=i;app.querySelectorAll('.hand button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const b=app.querySelector('[data-a=jogar]');b.disabled=false;b.textContent=g.blind?'Jogar esta no escuro':'Jogar '+cardName(g.hands[s][i]);const x=app.querySelector('[data-a=esc]');if(x)x.disabled=false},jogar(){send('c'+sel)},esc(){send('x'+sel)}});
+   const b=app.querySelector('[data-a=jogar]');if(b)b.disabled=true}
+  go()}
+ setup()}
+
 const GAMES=[
-{t:'Truco gaúcho',d:'Com envido, flor e vale quatro. As cartas ficam escondidas.',bg:TRU,n:[2,4],f:truco,pic:()=>`<svg viewBox="0 0 100 100" aria-hidden="true"><svg x="4" y="14" width="50" height="75" viewBox="-14 -8 128 170"><g transform="rotate(-10 50 75)">${naipe([7,2]).replace("<svg","<svg width=100 height=150")}</g></svg><svg x="42" y="8" width="56" height="84" viewBox="-14 -8 128 170"><g transform="rotate(9 50 75)">${naipe([1,0]).replace("<svg","<svg width=100 height=150")}</g></svg></svg>`},
+{t:'Truco',d:'Com coringa virado, corte e carta pro amigo.',bg:TRU,n:[2,4],f:trucoCor,pic:()=>`<svg viewBox="0 0 100 100" aria-hidden="true"><svg x="4" y="14" width="50" height="75" viewBox="-14 -8 128 170"><g transform="rotate(-10 50 75)">${naipe([7,2]).replace("<svg","<svg width=100 height=150")}</g></svg><svg x="42" y="8" width="56" height="84" viewBox="-14 -8 128 170"><g transform="rotate(9 50 75)">${naipe([1,0]).replace("<svg","<svg width=100 height=150")}</g></svg></svg>`},
 {t:'Sinuca',d:'Baixas contra altas, em turnos. Limpou o grupo, entra a 8.',bg:'#ffb52e',max:4,f:sinuca,pic:()=>TABLE},
 {t:'No rep!',d:'WOD ridículo: um movimento, um jeito absurdo e a galera de juiz.',bg:REP,max:20,f:norep,pic:()=>KETTLE},
 {t:'Impostor',d:'Todos sabem a palavra, menos um. Descubra quem está fingindo.',bg:IMP,min:3,max:12,f:impostor,pic:()=>ape(3,'sp',-1)},
@@ -565,7 +650,8 @@ const GAMES=[
 {t:'Mímica relâmpago',d:'40 segundos de mímica absurda para cada pessoa.',bg:MIM,max:10,f:mime,pic:()=>ape(0,'ha',7)},
 {t:'Dedo na cara',d:'Quem é mais provável de…? No três, todo mundo aponta.',bg:WHO,min:3,max:20,f:who,pic:()=>HAND},
 {t:'Roleta do vexame',d:'A roleta escolhe a vítima. Cumpra o desafio ou pague mico.',bg:ROL,max:20,f:roulette,pic:wheel},
-{t:'Cara séria',d:'Leia três frases ridículas em voz alta sem rir.',bg:SER,max:20,f:serious,pic:()=>ape(5,'hm',1)}];
+{t:'Cara séria',d:'Leia três frases ridículas em voz alta sem rir.',bg:SER,max:20,f:serious,pic:()=>ape(5,'hm',1)},
+{t:'Truco gaúcho',d:'O outro truco, com envido, flor e vale quatro.',bg:TRU,n:[2,4],f:truco,pic:()=>ape(1,'sp',-1)}];
 const start=d=>{if(d&&(d.r||d.p))load(d);home()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

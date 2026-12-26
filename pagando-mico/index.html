@@ -110,6 +110,7 @@ footer{margin-top:32px;text-align:center;font-size:15px;line-height:1.5}footer b
 .calls .hot{background:var(--pink)}
 .mesa .vira{border-right:2px dashed #fff8;padding-right:8px;width:76px}.cz{font-size:20px}.cz b,.cz2 b{font:400 1.5em/1 "Lilita One",sans-serif}.tru .cz2{margin-top:-6px;font-weight:800}
 .hand .cg{box-shadow:0 0 0 5px #ffcf1a}.hand .cg[aria-pressed=true]{box-shadow:0 0 0 5px #ffcf1a,0 0 0 9px var(--ink)}
+.tmg{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,320px);font-size:14px;font-weight:800;text-align:center;row-gap:3px}.tmg span:nth-child(2){text-align:left}.tmg span:last-child{text-align:right}#tb{grid-column:1/-1;position:relative;height:20px;border-radius:10px;background:#fff8}#tb i{position:absolute;left:34%;width:32%;top:0;bottom:0;background:#37b26c;border-radius:4px}#tb b{position:absolute;top:-3px;width:8px;height:26px;margin-left:-4px;border-radius:4px;background:#c4262e;border:2px solid #fff;box-sizing:border-box;opacity:.45}#tb b.k{background:#2f0f45}#tb b:last-child{opacity:1}
 .ord{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:340px;text-align:center;font-size:13px;font-weight:800;line-height:1.3;margin:0 auto}.ord svg{width:36px;margin:1px auto}.ord b{display:block;font-size:15px}
 .monte{width:128px;padding:0;background:none;box-shadow:6px 6px 0 #fffdf5,8px 8px 0 var(--ink);border-radius:14px;margin:6px 0 10px}.monte:disabled{opacity:1}.monte:active{box-shadow:6px 6px 0 #fffdf5,8px 8px 0 var(--ink)}
 .mexe{animation:mx .3s}@keyframes mx{20%{transform:translateX(-26px) rotate(-7deg)}50%{transform:translateX(26px) rotate(7deg)}80%{transform:translateX(-10px)}}
@@ -132,7 +133,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventLis
 let novo=false;const troca=()=>{if(novo&&document.getElementById('inst')){novo=false;location.reload()}};
 if('serviceWorker' in navigator){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha){novo=true;troca()}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{const v=()=>g.update().catch(()=>{});document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&v());setInterval(v,6e5)}).catch(()=>{})}
-const casa=window.onHome;window.onHome=()=>{casa();troca();const f=document.querySelector('footer');if(f&&!f.dataset.v){f.dataset.v=1;f.append(document.createElement('br'),'Versão 26/12 11:20')}}}
+const casa=window.onHome;window.onHome=()=>{casa();troca();const f=document.querySelector('footer');if(f&&!f.dataset.v){f.dataset.v=1;f.append(document.createElement('br'),'Versão 26/12 11:24')}}}
 </script>
 <script>
 {
@@ -471,25 +472,41 @@ const ORDEM=`<div class="ord" aria-label="Força entre coringas: paus, copas, es
 
 // sozinho: pula-corda
 const COR='#ff8fb8';
-function corda(){const T='Pula-corda';
- stage(COR,T,`<div class="chips"><span class="on" id="n">0 pulos</span><span>Recorde ${rec().rope||0}</span></div><svg id="rp" viewBox="0 -28 200 238" style="width:min(100%,340px)" aria-hidden="true"><ellipse id="sh" cx="100" cy="196" rx="34" ry="6" fill="#0003"/><path id="bk" fill="none" stroke="#2f0f45" stroke-width="4" stroke-linecap="round"/><g id="mk"><path d="M84 160v30M116 160v30" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round"/><path d="M72 128Q100 112 128 128L122 170H78Z" fill="${COL[S.p[0].c%8]}"/><path d="M76 134 34 126M124 134 166 126" stroke="${COL[S.p[0].c%8]}" stroke-width="11" stroke-linecap="round"/><svg x="52" y="34" width="96" height="99">${ape(S.p[0].c,'ok')}</svg></g><path id="fr" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/></svg><p id="cm" aria-live="polite">Pule quando a corda chegar no pé. Ela acelera.</p><button class="go full" style="min-height:96px;font-size:30px" id="pula">Começar</button>`);
- app.querySelector('.mid').classList.add('pool');const $=i=>document.getElementById(i),bt=$('pula');let on=false,ph=.5,n=0,per=1.25,jt=-9,last=0,now=0;
- // ph: 0 = corda no pé, 0.5 = acima da cabeça
- const air=()=>Math.min(.52,per*.62),h=()=>{const u=(now-jt)/air();return u<0||u>1?0:4*u*(1-u)*44};
- const jump=()=>{if(!on){on=true;ph=.35;last=0;bt.textContent='Pula!';return}if(now-jt>air()){jt=now;tone(380,.09,'triangle',.12,620)}};
- bt.onpointerdown=e=>{e.preventDefault();try{ac??=new AudioContext;ac.resume()}catch{}jump()};bt.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();jump()}};
- function draw2(){const a=ph*2*Math.PI,y=128+Math.cos(a)*(Math.cos(a)>0?132:240),d=`M34 ${126-h()*.4}Q100 ${y} 166 ${126-h()*.4}`,front=ph>.5;$('fr').setAttribute('d',front?d:'');$('bk').setAttribute('d',front?'':d);$('mk').setAttribute('transform',`translate(0 ${-h()})`);$('sh').setAttribute('rx',34-h()*.35)}
- function loop(t){if(!bt.isConnected)return;const dt=Math.min(.04,(t-(last||t))/1000);last=t;
-  if(on){now+=dt;ph+=dt/per;if(ph>=1){ph-=1;if(h()<9){buzz(200);const o=rec().rope||0,nw=n>o;if(nw){rec().rope=n;save()}
-     return soloEnd(COR,nw?`Novo recorde: ${n}`:`Tropeçou com ${n}`,nw?'Já pode tentar double under.':n>o-3&&n?'Quase. O recorde é '+o+'.':'No rep! O recorde é '+o+'.',corda,nw)}
-    n++;tone(200,.05,'square',.08);per=Math.max(.56,1.25-n*.022);if(n>18)per*=.9+Math.random()*.25;$('n').textContent=n+(n===1?' pulo':' pulos');$('cm').textContent=n>30?'Coach está emocionado.':n>18?'Agora o ritmo muda!':n>8?'Acelerou.':'Isso!'}}
-  draw2();requestAnimationFrame(loop)}
+// Double under: a cada pulo a corda passa duas vezes. Ritmo real: 120 por minuto, ciclo de 0,5 s com uns 0,3 s no ar.
+// c0 = hora da 1ª passada; a 2ª vem em c0+PS*P. Quem sai do chão entre c0-2*JW*P e c0 passa as duas; o ideal é o meio.
+const PS=.4,JW=.14,FL=PS+2*JW,julga=(tap,c0,P)=>{const e=(tap-(c0-JW*P))/(JW*P);return {e,r:e<-1?'cedo':e>1?'tarde':'ok'}};
+function corda(){stage(COR,'Pula-corda',`${pic(ape(S.p[0].c,'ha',7))}${H('Double under')}<p>A corda passa duas vezes em cada pulo. No <b>tum</b> você pula, no <b>tic-tic</b> ela passa.</p>${btn('m:60','Treino em câmera lenta')}${btn('m:90','Treino médio','full')}${btn('m:120','Treino no ritmo de verdade','full')}${btn('m:0','Desafio: vai acelerando','full')}<p>${rec().du?`Recorde no desafio: ${rec().du}.`:'No treino, errar não termina o jogo.'}</p>`,{m:v=>pular(v)})}
+function pular(bpm){const des=!bpm;
+ stage(COR,des?'Desafio':`${bpm} por minuto`,`<div class="chips"><span class="on" id="n">0 seguidos</span><span id="rc">${des?`Recorde ${rec().du||0}`:'Melhor 0'}</span></div><svg id="rp" viewBox="0 -34 200 244" style="width:min(100%,215px)" aria-hidden="true"><ellipse id="sh" cx="100" cy="196" rx="34" ry="6" fill="#0003"/><path id="bk" fill="none" stroke="#2f0f45" stroke-width="4" stroke-linecap="round"/><g id="mk"><path d="M84 160v30M116 160v30" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round"/><path d="M72 128Q100 112 128 128L122 170H78Z" fill="${COL[S.p[0].c%8]}"/><path d="M76 134 34 126M124 134 166 126" stroke="${COL[S.p[0].c%8]}" stroke-width="11" stroke-linecap="round"/><svg x="52" y="34" width="96" height="99">${ape(S.p[0].c,'ok')}</svg></g><path id="fr" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/></svg><div class="tmg" aria-hidden="true"><div id="tb"><i></i></div><span>Cedo</span><span>Na hora</span><span>Tarde</span></div><p id="cm" aria-live="polite" style="min-height:3em">Olha e escuta: tum, tic-tic.</p><button class="go full" style="min-height:88px;font-size:30px" id="pula">Pula!</button>${des?'':'<button class="full" id="fim">Parar e ver como fui</button>'}`,{},true);
+ app.querySelector('.mid').classList.add('pool');const $=i=>document.getElementById(i),bt=$('pula');
+ const per=n=>des?Math.max(.46,1-n*.0125):60/bpm;let P=per(0),c0=0,demo=des?2:4,vai=false,n=0,best=0,jt=-9,jl=1,feito=false,acabou=false,som=0,tot=0,boas=0,errs=[],lock=null;
+ navigator.wakeLock?.request('screen').then(l=>bt.isConnected?lock=l:l.release()).catch(()=>{});
+ // sons agendados um pouco antes, descontando o atraso do aparelho
+ const tic=(f,at,t,v,type='triangle',to=f)=>{if(S.mute||!ac||ac.state!=='running')return;try{const lat=Math.min(.12,ac.outputLatency||ac.baseLatency||0),w=Math.max(ac.currentTime,ac.currentTime+at-performance.now()/1000-lat),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,w);o.frequency.exponentialRampToValueAtTime(to,w+t);g.gain.setValueAtTime(v,w);g.gain.exponentialRampToValueAtTime(.001,w+t);o.connect(g).connect(ac.destination);o.start(w);o.stop(w+t)}catch{}};
+ const h=t=>{const u=(t-jt)/(jl*P);return u<0||u>1?0:4*u*(1-u)*52},diz=x=>{$('cm').textContent=x};
+ const marca=(e,ok)=>{const b=$('tb'),d=document.createElement('b');d.style.left=50+Math.max(-3,Math.min(3,e))*16+'%';d.className=ok?'k':'';b.append(d);if(b.querySelectorAll('b').length>6)b.querySelector('b').remove()};
+ const conta=()=>{$('n').textContent=n+(n===1?' seguido':' seguidos');if(!des)$('rc').textContent='Melhor '+best};
+ const erro=(txt)=>{buzz(120);if(des&&n>0){acabou=true;diz(txt);tone(190,.3,'sawtooth',.1,90);later(()=>{const o=rec().du||0,nw=n>o;if(nw){rec().du=n;save()}soloEnd(COR,nw?`Novo recorde: ${n}`:`Tropeçou com ${n}`,`${txt} ${nw?'':`O recorde é ${o}.`}`,()=>pular(0),nw)},700);return}n=0;conta();diz(txt)};
+ const tapa=t=>{if(acabou||demo>0||!c0||feito)return;const k=julga(t,c0,P);vai=true;feito=true;tot++;jt=t;jl=k.r==='tarde'?.35:FL;marca(k.e,k.r==='ok');if(k.r==='ok'){n++;boas++;best=Math.max(best,n);errs.push(k.e);conta();diz(n%10===0?`${n} seguidos. Coach emocionado.`:Math.abs(k.e)<.4?'Na mosca! Passou as duas.':k.e<0?'Passou. Dá pra esperar um tiquinho.':'Passou raspando. Pula um tiquinho antes.');return}
+  errs.push(k.e);const l=errs.slice(-4);erro(k.r==='cedo'?l.length>3&&l.every(x=>x<-1)?'Sempre cedo. Espera o tum, não olhe só a corda.':'Cedo! Espera o tum pra sair do chão.':l.length>3&&l.every(x=>x>1)?'Sempre tarde. Pula junto com o tum, antes do tic-tic.':'Tarde! A corda já estava no pé.')};
+ const toca=e=>{e.preventDefault();const t=e.timeStamp/1000,p=performance.now()/1000;tapa(Math.abs(p-t)<.3?t:p)};
+ bt.onpointerdown=toca;bt.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)toca(e)};
+ if(!des)$('fim').onclick=()=>{if(!tot)return corda();const m=errs.reduce((a,b)=>a+Math.max(-3,Math.min(3,b)),0)/errs.length,pc=Math.round(boas/tot*100);soloEnd(COR,`${boas} de ${tot} na hora`,`Melhor sequência: ${best}. ${m<-.5?'Você costuma pular cedo. Espera o tum.':m>.5?'Você costuma pular tarde. Sai do chão antes do tic-tic.':'Seu tempo está bem no meio.'}${pc>=80&&bpm<120?' Já pode subir o ritmo.':''}`,corda,pc>=60)};
+ function desenha(t){const d=t-c0,x=d<0?1+d/((1-PS)*P):d<PS*P?d/(PS*P):(d-PS*P)/((1-PS)*P),ph=((x%1)+1)%1,a=ph*2*Math.PI,y=128+Math.cos(a)*(Math.cos(a)>0?132:240),H1=h(t),l=`M34 ${126-H1*.4}Q100 ${y} 166 ${126-H1*.4}`,f=ph>.5;$('fr').setAttribute('d',f?l:'');$('bk').setAttribute('d',f?'':l);$('mk').setAttribute('transform',`translate(0 ${-H1})`);$('sh').setAttribute('rx',34-H1*.35)}
+ function loop(){if(!bt.isConnected){lock?.release().catch(()=>{});return}if(acabou)return void requestAnimationFrame(loop);const t=performance.now()/1000;
+  if(!c0||t>c0+3*P){c0=t+P;som=0;feito=false}
+  // passou da janela sem tocar
+  if(!feito&&t>c0+.3*P){feito=true;if(vai){tot++;errs.push(3);erro('Faltou pular. Vai no tum!')}}
+  if(!acabou&&t>c0+.42*P){c0+=P;P=per(n);feito=false;som=0;if(demo>0&&!--demo)diz(des?'Agora você. Pula no tum!':'Agora você: toque no tum. Ou deixe tocando e pule de verdade.')}
+  if(demo>0&&!feito&&t>=c0-JW*P){feito=true;jt=t;jl=FL}
+  [[c0-JW*P,130,.12,.3,'sine',70],[c0,1500,.035,.12],[c0+PS*P,1900,.035,.12]].forEach(([at,...r],i)=>{if(som===i&&at-t<.13){som++;if(at>t-.05)tic(r[0],at,r[1],r[2],r[3],r[4])}});
+  desenha(t);requestAnimationFrame(loop)}
  requestAnimationFrame(loop)}
 
 const SOLO=[
 {t:'Truco contra o computador',d:()=>'Com coringa virado. Ele também blefa.',bg:TRU,f:()=>trucoCor(1),pic:()=>ape(6,'sp',-1)},
 {t:'Sinuca sozinho',d:()=>'Limpe a mesa com menos tacadas.'+(rec().pool2?` Recorde: ${rec().pool2}.`:''),bg:'#ffb52e',f:()=>sinuca(1),pic:()=>TABLE},
-{t:'Pula-corda',d:()=>'Toque na hora certa. A corda só acelera.'+(rec().rope?` Recorde: ${rec().rope}.`:''),bg:COR,f:corda,pic:()=>ape(3,'ha',7)}];
+{t:'Pula-corda',d:()=>'Double under: treine o tempo certo do pulo.'+(rec().du?` Recorde: ${rec().du}.`:''),bg:COR,f:corda,pic:()=>ape(3,'ha',7)}];
 // 10 truco com coringa virado (manilha): corte, carta pro amigo, dar as cartas. Regras puras, estado em JSON.
 /*CORINGA*/
 const LV=[1,3,6,9,12],nxL=l=>LV[LV.indexOf(l)+1],GN={3:'Truco',6:'Seis',9:'Nove',12:'Doze'},SEQ=[4,5,6,7,10,11,12,1,2,3],FN=[1,3,0,2];

@@ -50,6 +50,11 @@ h2:focus-visible{outline:0;box-shadow:none}
 .tile b{font-weight:400;font-size:25px;display:block}
 .tile span span{font:600 16px/1.35 Nunito,sans-serif;display:block;margin-top:3px}
 footer{margin-top:32px;text-align:center;font-size:15px;line-height:1.5}footer b{font:400 20px "Lilita One",sans-serif;color:var(--sun)}
+.kid .name{display:block;font-size:18px;overflow-wrap:anywhere;line-height:1.1}
+.tile .fx{font-weight:800;font-size:14px}
+.qt{display:flex;align-items:center;gap:18px;justify-content:center}.qt button{width:64px;min-height:64px;font-size:38px;line-height:1;padding:0}.qt div{min-width:96px;font-weight:800;line-height:1.1}.qt b{display:block;font:400 64px/1 "Lilita One",sans-serif}
+.gen{gap:14px;justify-content:flex-start}.gen .crew{width:100%}
+.out{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.out span{display:flex;background:#fff6;border-radius:14px}.out button{min-height:44px;font-size:17px;padding:6px 12px;background:none;box-shadow:none}
 /* jogo */
 #app{min-height:100%;display:flex;flex-direction:column}
 .stage{flex:1 0 auto;display:flex;flex-direction:column;padding:12px max(4vw,16px) 28px}
@@ -154,17 +159,21 @@ const STYLE=['cantando uma música de amor','em câmera lenta','como se fosse um
 
 // ---------- estado ----------
 const KEY='pagando-mico-1',COL=['#ff8a3c','#35c9c1','#ff6f9f','#9a7bff','#7fce4a','#ff5a4f','#4fa8ff','#e9b200'];
-let S={p:[0,1,2,3].map(c=>({n:'',m:0,c})),deck:{},mute:false},atHome=true;
-const ok=d=>d&&Array.isArray(d.p)&&d.p.length>1;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(ok(d))S=d}catch{}
-// primeira vez nesta versão: baralhos novos e nomes da galera
-const fresh=d=>{if(d.v!==2){d.v=2;d.deck={};if(d.p.every(p=>!p.n.trim()))TIME.forEach((n,i)=>{if(d.p[i])d.p[i].n=n})}return d};
-S=fresh(S);
-const rec=()=>S.rec??={};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-window.claude?.hot?.snapshot?.(()=>S);
+// S.r = todo mundo que já jogou aqui; S.now = quem jogou por último; S.p = quem está no jogo aberto
+let S;
+const by=ids=>ids.map(d=>S.r.find(p=>p.d===d)).filter(Boolean);
+function person(n=''){const free=k=>{let i=0;while(S.r.some(p=>p[k]===i+(k==='d')))i++;return i+(k==='d')},p={n,m:0,c:free('c'),d:free('d')};S.r.push(p);return p}
+function load(d){if(d&&Array.isArray(d.r)&&d.r.length)S=d;
+ else{S={v:3,r:[],deck:{},mute:!!d?.mute,rec:d?.rec||{},baby:!!d?.baby,t:d?.t||0};const old=Array.isArray(d?.p)?d.p:[];
+  if(old.length>1)old.forEach((p,i)=>S.r.push({n:p.n||'',m:p.m||0,c:p.c,d:i+1}));if(!S.r.some(p=>p.n))for(let i=0;i<4;i++)(S.r[i]||person()).n=TIME[i]||'';S.now=S.r.map(p=>p.d)}
+ S.sel??={};S.rec??={};S.p=by(S.now);while(S.p.length<2)S.p.push(S.r.find(p=>!S.p.includes(p))||person());S.now=S.p.map(p=>p.d)}
+const pack=()=>({...S,p:undefined});
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{load()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}};
+const rec=()=>S.rec;
+window.claude?.hot?.snapshot?.(pack);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nm=i=>i<0?'Computador':S.p[i].n.trim()||'Mico '+(i+1),N=i=>esc(nm(i));
+const nm=i=>i<0?'Computador':S.p[i].n.trim()||'Mico '+S.p[i].d,N=i=>esc(nm(i));
 const rnd=n=>Math.floor(Math.random()*n),all=()=>S.p.map((_,i)=>i);
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
 const micos=n=>n+(n===1?' mico':' micos');
@@ -204,13 +213,13 @@ ha:'<path d="M34 64h32q-2 19-16 19T34 64Z"/><path d="M41 78q9-8 18 0-4 5-9 5t-9-
 oh:'<ellipse cx="50" cy="73" rx="8" ry="10"/>',hm:'<path d="M39 72h22" stroke="#2f0f45" stroke-width="4" stroke-linecap="round"/>',
 sp:'<path d="M40 71q12 6 20-4" fill="none" stroke="#2f0f45" stroke-width="4" stroke-linecap="round"/>'};
 let uid=0;
-function ape(c=0,mood='ok',hat=c){const id='k'+uid++,f=COL[c%8];return `<svg viewBox="-4 -20 108 112" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="37"/></clipPath></defs><g fill="${f}"><circle cx="13" cy="52" r="15"/><circle cx="87" cy="52" r="15"/></g><g fill="#ffe3c2"><circle cx="13" cy="52" r="8"/><circle cx="87" cy="52" r="8"/></g><circle cx="50" cy="50" r="37" fill="${f}"/><g clip-path="url(#${id})"><path d="M80 5Q92 60 40 92L100 95V0Z" fill="#2f0f45" opacity=".16"/></g><g fill="#ffe3c2"><circle cx="37" cy="45" r="15"/><circle cx="63" cy="45" r="15"/><ellipse cx="50" cy="68" rx="27" ry="18"/></g><g fill="#2f0f45">${EYE[mood]}<path d="M46 58h2M52 58h2" stroke="#2f0f45" stroke-width="3" stroke-linecap="round"/>${MOU[mood]}</g>${hat<0?'':HAT[hat%8]}</svg>`}
+function ape(c=0,mood='ok',hat=(c+3*(c>>3))%8){const id='k'+uid++,f=COL[c%8];return `<svg viewBox="-4 -20 108 112" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="37"/></clipPath></defs><g fill="${f}"><circle cx="13" cy="52" r="15"/><circle cx="87" cy="52" r="15"/></g><g fill="#ffe3c2"><circle cx="13" cy="52" r="8"/><circle cx="87" cy="52" r="8"/></g><circle cx="50" cy="50" r="37" fill="${f}"/><g clip-path="url(#${id})"><path d="M80 5Q92 60 40 92L100 95V0Z" fill="#2f0f45" opacity=".16"/></g><g fill="#ffe3c2"><circle cx="37" cy="45" r="15"/><circle cx="63" cy="45" r="15"/><ellipse cx="50" cy="68" rx="27" ry="18"/></g><g fill="#2f0f45">${EYE[mood]}<path d="M46 58h2M52 58h2" stroke="#2f0f45" stroke-width="3" stroke-linecap="round"/>${MOU[mood]}</g>${hat<0?'':HAT[hat%8]}</svg>`}
 const kid=(i,m)=>ape(S.p[i].c,m);
 const BOMB=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 26Q70 6 86 14" fill="none" stroke="#a8632b" stroke-width="5" stroke-linecap="round"/><path d="m86 0 3 9 10-2-6 8 7 7-10 0-4 9-4-9-9 0 7-7-5-8 9 2z" fill="#ffcf1a"/><rect x="50" y="22" width="22" height="14" rx="4" transform="rotate(24 61 29)" fill="#53306b"/><circle cx="46" cy="60" r="36" fill="#2f0f45"/><path d="M20 52Q24 34 42 31" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><g fill="#fff"><circle cx="35" cy="60" r="8"/><circle cx="58" cy="60" r="8"/></g><circle cx="37" cy="62" r="4"/><circle cx="56" cy="62" r="4"/><path d="M37 78q9-8 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
 const HAND=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="42" width="24" height="44" rx="5" fill="#ff4b86"/><path d="M22 46Q34 30 46 30H90a9 9 0 0 1 0 18H62h8a8 8 0 0 1 0 15h-4a8 8 0 0 1-2 14h-4q-2 9-12 9H34q-8 0-12-4Z" fill="#ffd2a1"/><path d="M62 48H46M68 63H50M62 77H50" stroke="#c98148" stroke-width="3" stroke-linecap="round"/></svg>`;
 const TABLE=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92 78 22" stroke="#7a3b1d" stroke-width="7" stroke-linecap="round"/><path d="M52 48 78 22" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="56" r="35" fill="#23182b"/><path d="M76 34Q86 72 44 90A35 35 0 0 0 76 34Z" fill="#000" opacity=".3"/><circle cx="46" cy="50" r="17" fill="#fffaf0"/><text x="46" y="59" text-anchor="middle" font-size="26" font-family="Lilita One,sans-serif" fill="#23182b">8</text><path d="M23 44Q28 30 40 26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
 const KETTLE=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 46Q22 8 50 8T70 46" fill="none" stroke="#2f0f45" stroke-width="11"/><path d="M30 92Q12 82 14 62 18 36 50 36T86 62Q88 82 70 92Z" fill="#2f0f45"/><path d="M24 62Q27 48 40 45" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><g fill="#fff"><circle cx="38" cy="64" r="8"/><circle cx="62" cy="64" r="8"/></g><circle cx="39" cy="66" r="4"/><circle cx="61" cy="66" r="4"/><path d="M28 53l15 5M72 53l-15 5" stroke="#ffcf1a" stroke-width="5" stroke-linecap="round"/><path d="M42 81h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
-function wheel(){const n=S.p.length,a=2*Math.PI/n,xy=(t,r)=>(50+r*Math.sin(t)).toFixed(2)+' '+(50-r*Math.cos(t)).toFixed(2);return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#2f0f45"/>${S.p.map((p,i)=>`<path d="M50 50 L${xy(i*a,46)} A46 46 0 0 1 ${xy((i+1)*a,46)}Z" fill="${COL[p.c%8]}"/><text transform="rotate(${(i+.5)*360/n} 50 50)" x="50" y="17" text-anchor="middle" font-size="6.5" font-family="Lilita One,sans-serif" fill="#2f0f45">${esc(nm(i).slice(0,9))}</text>`).join('')}<circle cx="50" cy="50" r="8" fill="#fffaf0"/></svg>`}
+function wheel(){const n=S.p.length,a=2*Math.PI/n,xy=(t,r)=>(50+r*Math.sin(t)).toFixed(2)+' '+(50-r*Math.cos(t)).toFixed(2);return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#2f0f45"/>${S.p.map((p,i)=>`<path d="M50 50 L${xy(i*a,46)} A46 46 0 0 1 ${xy((i+1)*a,46)}Z" fill="${COL[p.c%8]}" stroke="#2f0f45" stroke-width=".6"/><text transform="rotate(${(i+.5)*360/n} 50 50)${n>5?' rotate(-90 50 50)':''}" x="${n>5?93:50}" y="${n>5?50+Math.min(6,170/n)*.35:17}" text-anchor="${n>5?'end':'middle'}" font-size="${n>5?Math.min(6,170/n):6.5}" font-family="Lilita One,sans-serif" fill="#2f0f45">${esc(nm(i).slice(0,10))}</text>`).join('')}<circle cx="50" cy="50" r="8" fill="#fffaf0"/></svg>`}
 const FLAGS=`<svg viewBox="0 0 1440 46" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 5h1440" stroke="#2f0f45" stroke-width="3"/>${Array.from({length:36},(_,i)=>`<path d="M${i*40+4} 6h32l-16 32z" fill="${['#ff4b86','#2fd0c8','#fffaf0','#9a7bff'][i%4]}"/>`).join('')}</svg>`;
 
 // ---------- telas ----------
@@ -225,34 +234,44 @@ function stage(bg,title,body,acts={},lock){show(`<div class="stage" style="backg
 const H=t=>`<h2 tabindex="-1">${t}</h2>`,pic=(s,c='')=>`<div class="pic ${c}">${s}</div>`,btn=(a,t,c='go full')=>`<button class="${c}" data-a="${a}">${t}</button>`;
 const pickers=()=>`<div class="pick">${all().map(i=>`<button data-a="pick:${i}" aria-pressed="false">${kid(i,'ok')}${N(i)}</button>`).join('')}</div>`;
 
-const can=g=>S.p.length>=(g.min||2);
-function home(){
+const sizes=g=>g.n||Array.from({length:g.max-(g.min||2)+1},(_,i)=>i+(g.min||2)),faixa=g=>g.n?g.n.join(' ou ')+' pessoas':(g.min||2)+' a '+g.max+' pessoas';
+function home(){S.p=by(S.now);const mx=Math.max(...S.r.map(p=>p.m));
  show(`<section class="hero"><div class="flags">${FLAGS}</div><h1>Pagando mico</h1><p>Um celular, a galera em roda. Perdeu a rodada, pagou mico na hora.</p><div id="inst"></div>
- <div class="crew">${S.p.map((p,i)=>`<div class="kid">${ape(p.c,p.m&&p.m===Math.max(...S.p.map(q=>q.m))?'oh':'ha')}<input id="n${i}" maxlength="14" autocomplete="off" aria-label="Nome da pessoa ${i+1}" placeholder="Mico ${i+1}" value="${esc(p.n)}"><small>${p.m?micos(p.m):'Sem mico'}</small>${S.p.length>2?`<button class="x" data-a="del:${i}" aria-label="Tirar ${N(i)}">×</button>`:''}</div>`).join('')}</div>
- <div class="bar">${S.p.length<8?btn('add','Mais uma pessoa',''):''}${btn('score','Placar','')}${btn('mute',S.mute?'Ligar som':'Desligar som','')}</div></section>
- <section class="games"><h2>Bora jogar o quê?</h2><div class="grid">${GAMES.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="play:${i}" ${can(g)?'':'disabled'}>${g.pic()}<span><b>${g.t}</b><span>${can(g)?g.d:'Este precisa de pelo menos 3 pessoas.'}</span></span></button>`).join('')}</div><h2 style="margin-top:30px">Sozinho, pra passar o tempo</h2><div class="grid">${SOLO.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="solo:${i}">${g.pic()}<span><b>${g.t}</b><span>${g.d()}</span></span></button>`).join('')}</div>
+ <div class="crew">${S.p.slice(0,6).map(p=>`<div class="kid">${ape(p.c,p.m&&p.m===mx?'oh':'ha')}${p.n.trim()?`<b class="name">${esc(p.n)}</b>`:''}${p.m?`<small>${micos(p.m)}</small>`:''}</div>`).join('')}</div>
+ <div class="bar">${btn('score','Placar','')}${btn('mute',S.mute?'Ligar som':'Desligar som','')}</div></section>
+ <section class="games"><h2>Bora jogar o quê?</h2><div class="grid">${GAMES.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="play:${i}">${g.pic()}<span><b>${g.t}</b><span>${g.d}</span><span class="fx">${faixa(g)}</span></span></button>`).join('')}</div><h2 style="margin-top:30px">Sozinho, pra passar o tempo</h2><div class="grid">${SOLO.map((g,i)=>`<button class="tile" style="background:${g.bg}" data-a="solo:${i}">${g.pic()}<span><b>${g.t}</b><span>${g.d()}</span></span></button>`).join('')}</div>
  <div class="bar">${btn('any','Sorteia um jogo','')}${btn('end','Encerrar e ver quem perdeu','')}</div><footer>Feito pela <b>HY System</b><br>© 2026 HY System. Todos os direitos reservados.</footer></section>`,
- {play:i=>GAMES[i].f(),solo:i=>SOLO[i].f(),any(){const l=GAMES.filter(can);l[draw('game'+l.length,l.length)].f()},end:final,score,
-  mute(){S.mute=!S.mute;save();home()},
-  add(){const used=S.p.map(p=>p.c);S.p.push({n:'',m:0,c:COL.findIndex((_,c)=>!used.includes(c))});save();home();document.getElementById('n'+(S.p.length-1)).focus()},
-  del(i){S.p.splice(i,1);delete S.truco;save();const y=scrollY;home();scrollTo(0,y)}});
- atHome=true;window.onHome?.();
- S.p.forEach((p,i)=>{const e=document.getElementById('n'+i);e.oninput=()=>{p.n=e.value;save()};e.onkeydown=k=>{if(k.key==='Enter')(document.getElementById('n'+(i+1))||e)[i+1<S.p.length?'focus':'blur']()}});
-}
+ {play:i=>gente(GAMES[i]),solo:i=>SOLO[i].f(),any:()=>gente(GAMES[draw('game'+GAMES.length,GAMES.length)]),end:final,score,mute(){S.mute=!S.mute;save();const y=scrollY;home();scrollTo(0,y)}});
+ atHome=true;window.onHome?.()}
+// quem joga este jogo: quantidade primeiro, nomes se quiser
+function gente(g){const sz=sizes(g),lo=sz[0],hi=sz.at(-1);let ids=by(S.sel[g.t]||S.now).map(p=>p.d).slice(0,hi);
+ const bench=()=>S.r.filter(p=>!ids.includes(p.d)),fit=n=>{while(ids.length>n)ids.pop();while(ids.length<n){const b=bench()[0]||person();ids.push(b.d)}};
+ fit(sz.filter(n=>n<=ids.length).at(-1)||lo);
+ const tidy=()=>{S.r=S.r.filter(p=>ids.includes(p.d)||S.now.includes(p.d)||p.n.trim()||p.m);save()};
+ function draw3(y){tidy();const n=ids.length,good=sz.includes(n),out=bench().filter(p=>p.n.trim()||p.m);S.p=by(ids);
+  stage(g.bg,g.t,`${H('Quem joga?')}<div class="qt"><button data-a="less" aria-label="Menos gente" ${n<=lo?'disabled':''}>−</button><div aria-live="polite"><b>${n}</b>pessoas</div><button data-a="more" aria-label="Mais gente" ${n>=hi?'disabled':''}>+</button></div><p>${good?'Este jogo é para '+faixa(g)+'.':'Este jogo só funciona em '+faixa(g)+'.'}</p>${btn('start','Começar')}
+  <div class="crew">${S.p.map((p,i)=>`<div class="kid">${ape(p.c,'ha')}<input id="n${i}" maxlength="14" autocomplete="off" aria-label="Nome da pessoa ${i+1}" placeholder="Mico ${p.d}" value="${esc(p.n)}">${n>lo?`<button class="x" data-a="off:${p.d}" aria-label="Tirar ${N(i)} deste jogo">×</button>`:''}</div>`).join('')}</div>
+  ${out.length?`<p>Fora deste jogo. Toque para chamar.</p><div class="out">${out.map(p=>{const l=esc(p.n.trim()||'Mico '+p.d);return `<span><button data-a="on:${p.d}" ${n>=hi?'disabled':''}>+ ${l}</button><button data-a="kill:${p.d}" aria-label="Apagar ${l}">×</button></span>`}).join('')}</div>`:''}`,
+  {less(){fit(sz.filter(k=>k<n).at(-1));draw3(scrollY)},more(){fit(sz.find(k=>k>n));draw3(scrollY)},off(d){ids=ids.filter(x=>x!==d);draw3(scrollY)},on(d){ids.push(d);draw3(scrollY)},
+   kill(d,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Apagar?';return}S.r=S.r.filter(p=>p.d!==d);S.now=S.now.filter(x=>x!==d);while(S.now.length<2)S.now.push(ids.find(x=>!S.now.includes(x)));draw3(scrollY)},
+   start(){S.now=ids.slice();S.sel[g.t]=ids.slice();S.p=by(ids);tidy();g.f()}});
+  app.querySelector('.mid').classList.add('gen');if(!good)app.querySelector('[data-a=start]').disabled=true;if(y)scrollTo(0,y);
+  S.p.forEach((p,i)=>{const e=document.getElementById('n'+i);e.oninput=()=>{p.n=e.value;save()};e.onkeydown=k=>{if(k.key==='Enter')(document.getElementById('n'+(i+1))||e)[i+1<n?'focus':'blur']()}})}
+ draw3()}
 // fim de rodada: quem leva mico
 function result(bg,title,losers,text,again,lock,label='Próxima rodada'){losers.forEach(i=>S.p[i].m++);save();
  stage(bg,'Fim da rodada',`${pic(losers.length===1?kid(losers[0],'oh'):ape(2,'ha'),'pop')}${H(title)}<p>${text}</p>${losers.length?`<div class="card pop"><p>${losers.length>1?'Mico em conjunto para ':'Mico para '}${list(losers.map(N))}</p><div class="big say" id="mico" aria-live="polite">${card('pay')}</div><p>+1 no placar</p></div>${btn('swap','Trocar o mico','full')}`:''}${btn('again',label)}<div class="two">${btn('home','Outro jogo','')}${btn('score','Placar','')}</div>`,{again:()=>again(),score,swap(){document.getElementById('mico').textContent=card('pay')}},lock);
  losers.length?lose():win()}
 // fim de jogo sozinho: sem mico, só recorde
 function soloEnd(bg,title,text,again,good){stage(bg,'Sozinho',`${pic(ape(S.p[0].c,good?'ha':'oh'),'pop')}${H(title)}<p>${text}</p>${btn('again','Jogar de novo')}${btn('home','Voltar pros jogos','full')}`,{again:()=>again()},true);good?win():lose()}
-function score(){const o=all().sort((a,b)=>S.p[b].m-S.p[a].m);
+function score(){S.p=S.r.filter(p=>p.n.trim()||p.m||S.now.includes(p.d));const o=all().sort((a,b)=>S.p[b].m-S.p[a].m);
  stage('#ffcf1a','Placar',`${H('Quem está pagando mais mico')}<ul class="rank">${o.map(i=>`<li>${kid(i,S.p[i].m?'oh':'ha')}<span class="name">${N(i)}</span><button data-a="dn:${i}" aria-label="Tirar mico de ${N(i)}">−</button><b>${S.p[i].m}</b><button data-a="up:${i}" aria-label="Dar mico para ${N(i)}">+</button></li>`).join('')}</ul>${btn('home','Voltar pros jogos')}${btn('zero','Zerar o placar','full')}`,
  {dn(i){S.p[i].m=Math.max(0,S.p[i].m-1);save();score()},up(i){S.p[i].m++;save();score()},
-  zero(_,b){if(b.dataset.sure){S.p.forEach(p=>p.m=0);save();score()}else{b.dataset.sure=1;b.textContent='Toque de novo para zerar'}}})}
-function final(){const mx=Math.max(...S.p.map(p=>p.m)),w=all().filter(i=>S.p[i].m===mx);
+  zero(_,b){if(b.dataset.sure){S.r.forEach(p=>p.m=0);save();score()}else{b.dataset.sure=1;b.textContent='Toque de novo para zerar'}}})}
+function final(){S.p=S.r.slice();const mx=Math.max(...S.p.map(p=>p.m)),w=all().filter(i=>S.p[i].m===mx);
  if(!mx)return stage('#ffcf1a','Final',`${pic(ape(0,'hm'))}${H('Ninguém pagou mico ainda')}<p>Joguem pelo menos uma rodada antes de encerrar.</p>${btn('home','Escolher um jogo')}`);
  stage('#ff4b86','Final',`${pic(ape(S.p[w[0]].c,'oh',2),'pop')}${H(w.length>1?'Empate no vexame':'Mico da noite: '+N(w[0]))}<p>${w.length>1?list(w.map(N))+' pagam juntos, com ':'Fechou com '}${micos(mx)}${w.length>1?' cada':''}.</p><div class="card"><div class="big say">${card('end')}</div><p>É o mico final. A galera pode trocar.</p></div>${btn('other','Trocar o mico final')}<div class="two">${btn('home','Continuar jogando','')}${btn('fresh','Nova partida','')}</div>`,
- {other:final,fresh(){S.p.forEach(p=>p.m=0);save();home()}});win()}
+ {other:final,fresh(){S.r.forEach(p=>p.m=0);save();home()}});win()}
 
 // 1 impostor
 const IMP='#ff6f9f';
@@ -493,12 +512,10 @@ const AJUDA=`<details><summary>Ordem das cartas e regras</summary><p>Da mais for
 function truco(solo){const T='Truco gaúcho';
  const alone=()=>stage(TRU,T,`${pic(ape(6,'sp',-1))}${H('Você contra o computador')}<p>${rec().tw||rec().tl?`Placar: você ${rec().tw||0}, computador ${rec().tl||0}.`:'Ele blefa, então desconfie.'}</p>${S.trucoS?btn('cont',`Continuar, ${S.trucoS.score.join(' a ')}`):''}<div class="two">${btn('q','Rápida, até 12','go')}${btn('f','Completa, até 24','go')}</div>${AJUDA}`,{q:()=>play(newTruco([0,-1],12)),f:()=>play(newTruco([0,-1],24)),cont:()=>play(S.trucoS)});
  if(solo===1)return alone();
- let who=all().slice(0,S.p.length-S.p.length%2);
- const setup=()=>{const ok=who.length>1&&who.length%2===0,tm=t=>list(who.filter((_,i)=>i%2===t).map(N));
-  stage(TRU,T,`${H('Quem joga?')}<p>${ok?`${tm(0)} contra ${tm(1)}. Sentem intercalados, nesta ordem.`:'Precisa ser um número par de pessoas. Toque para pôr ou tirar.'}</p><div class="pick">${all().map(i=>`<button data-a="tg:${i}" aria-pressed="${who.includes(i)}">${kid(i,'ok')}${N(i)}</button>`).join('')}</div>${S.truco?btn('cont',`Continuar partida, ${S.truco.score.join(' a ')}`):''}<div class="two">${btn('q','Rápida, até 12','go')}${btn('f','Completa, até 24','go')}</div>${btn('mix','Sortear os times','full')}${AJUDA}`,
-  {tg(i){who=who.includes(i)?who.filter(x=>x!==i):[...who,i];setup()},mix(){for(let i=who.length-1;i>0;i--){const j=rnd(i+1);[who[i],who[j]]=[who[j],who[i]]}setup()},
-   q:()=>play(newTruco(who,12)),f:()=>play(newTruco(who,24)),cont:()=>play(S.truco)});
-  if(!ok)app.querySelectorAll('[data-a=q],[data-a=f]').forEach(b=>b.disabled=true);app.querySelector('.mid').classList.add('tru')};
+ let who=all();const ids=S.p.map(p=>p.d);
+ const setup=()=>{S.p=by(ids);const tm=t=>list(who.filter((_,i)=>i%2===t).map(N)),old=S.truco&&S.truco.ids&&by(S.truco.ids).length===S.truco.ids.length?S.truco:null,on=(w,n)=>{const g=newTruco(w,n);g.ids=ids;play(g)};
+  stage(TRU,T,`${pic(ape(6,'sp',-1),'mini')}${H(tm(0)+' contra '+tm(1))}<p>${who.length>2?'Sentem intercalados: '+list(who.map(N))+'.':'Um contra um. A tela esconde as cartas na hora de passar o celular.'}</p><div class="two">${btn('q','Rápida, até 12','go')}${btn('f','Completa, até 24','go')}</div>${who.length>2?btn('mix','Sortear os times','full'):''}${old?btn('cont',`Continuar a partida de ${old.score.join(' a ')}`,'full'):''}${AJUDA}`,
+  {mix(){for(let i=who.length-1;i>0;i--){const j=rnd(i+1);[who[i],who[j]]=[who[j],who[i]]}setup()},q:()=>on(who,12),f:()=>on(who,24),cont(){S.p=by(old.ids);play(old)}})};
  function play(g){const me=g.seats[1]===-1,K=me?'trucoS':'truco';let holder=me?0:null;const nmS=s=>nm(g.seats[s]),NS=s=>N(g.seats[s]);
   const team=t=>list(g.seats.filter((_,i)=>i%2===t).map(N)),sc=s=>`<div class="sc">${[0,1].map(t=>`<div class="${s!==undefined&&s%2===t?'on':''}">${team(t)}<b>${g.score[t]}</b></div>`).join('')}</div>`;
   const mesa=()=>{const p=!g.table.length&&g.prev,cs=p?p.cards:g.table;return `<div class="mesa">${cs.length?cs.map(x=>`<figure class="${p&&p.win===x.s?'win':''}">${naipe(x.c)}${NS(x.s)}</figure>`).join(''):'Mesa vazia'}</div>`};
@@ -540,16 +557,16 @@ const SOLO=[
 {t:'Sinuca sozinho',d:()=>'Limpe a mesa com menos tacadas.'+(rec().pool2?` Recorde: ${rec().pool2}.`:''),bg:'#ffb52e',f:()=>sinuca(1),pic:()=>TABLE},
 {t:'Pula-corda',d:()=>'Toque na hora certa. A corda só acelera.'+(rec().rope?` Recorde: ${rec().rope}.`:''),bg:COR,f:corda,pic:()=>ape(3,'ha',7)}];
 const GAMES=[
-{t:'Truco gaúcho',d:'Com envido, flor e vale quatro. Times passando o celular.',bg:TRU,f:truco,pic:()=>`<svg viewBox="0 0 100 100" aria-hidden="true"><svg x="4" y="14" width="50" height="75" viewBox="-14 -8 128 170"><g transform="rotate(-10 50 75)">${naipe([7,2]).replace("<svg","<svg width=100 height=150")}</g></svg><svg x="42" y="8" width="56" height="84" viewBox="-14 -8 128 170"><g transform="rotate(9 50 75)">${naipe([1,0]).replace("<svg","<svg width=100 height=150")}</g></svg></svg>`},
-{t:'Sinuca',d:'Baixas contra altas, em turnos. Limpou o grupo, entra a 8.',bg:'#ffb52e',f:sinuca,pic:()=>TABLE},
-{t:'No rep!',d:'WOD ridículo: um movimento, um jeito absurdo e a galera de juiz.',bg:REP,f:norep,pic:()=>KETTLE},
-{t:'Impostor',d:'Todos sabem a palavra, menos um. Descubra quem está fingindo.',bg:IMP,min:3,f:impostor,pic:()=>ape(3,'sp',-1)},
-{t:'Batata-bomba',d:'Fale algo do tema e passe o celular antes da explosão.',bg:BOM,f:bomb,pic:()=>BOMB},
-{t:'Mímica relâmpago',d:'40 segundos de mímica absurda para cada pessoa.',bg:MIM,f:mime,pic:()=>ape(0,'ha',7)},
-{t:'Dedo na cara',d:'Quem é mais provável de…? No três, todo mundo aponta.',bg:WHO,min:3,f:who,pic:()=>HAND},
-{t:'Roleta do vexame',d:'A roleta escolhe a vítima. Cumpra o desafio ou pague mico.',bg:ROL,f:roulette,pic:wheel},
-{t:'Cara séria',d:'Leia três frases ridículas em voz alta sem rir.',bg:SER,f:serious,pic:()=>ape(5,'hm',1)}];
-const start=d=>{if(ok(d))S=fresh(d);home()};
+{t:'Truco gaúcho',d:'Com envido, flor e vale quatro. As cartas ficam escondidas.',bg:TRU,n:[2,4],f:truco,pic:()=>`<svg viewBox="0 0 100 100" aria-hidden="true"><svg x="4" y="14" width="50" height="75" viewBox="-14 -8 128 170"><g transform="rotate(-10 50 75)">${naipe([7,2]).replace("<svg","<svg width=100 height=150")}</g></svg><svg x="42" y="8" width="56" height="84" viewBox="-14 -8 128 170"><g transform="rotate(9 50 75)">${naipe([1,0]).replace("<svg","<svg width=100 height=150")}</g></svg></svg>`},
+{t:'Sinuca',d:'Baixas contra altas, em turnos. Limpou o grupo, entra a 8.',bg:'#ffb52e',max:4,f:sinuca,pic:()=>TABLE},
+{t:'No rep!',d:'WOD ridículo: um movimento, um jeito absurdo e a galera de juiz.',bg:REP,max:20,f:norep,pic:()=>KETTLE},
+{t:'Impostor',d:'Todos sabem a palavra, menos um. Descubra quem está fingindo.',bg:IMP,min:3,max:12,f:impostor,pic:()=>ape(3,'sp',-1)},
+{t:'Batata-bomba',d:'Fale algo do tema e passe o celular antes da explosão.',bg:BOM,max:20,f:bomb,pic:()=>BOMB},
+{t:'Mímica relâmpago',d:'40 segundos de mímica absurda para cada pessoa.',bg:MIM,max:10,f:mime,pic:()=>ape(0,'ha',7)},
+{t:'Dedo na cara',d:'Quem é mais provável de…? No três, todo mundo aponta.',bg:WHO,min:3,max:20,f:who,pic:()=>HAND},
+{t:'Roleta do vexame',d:'A roleta escolhe a vítima. Cumpra o desafio ou pague mico.',bg:ROL,max:20,f:roulette,pic:wheel},
+{t:'Cara séria',d:'Leia três frases ridículas em voz alta sem rir.',bg:SER,max:20,f:serious,pic:()=>ape(5,'hm',1)}];
+const start=d=>{if(d&&(d.r||d.p))load(d);home()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script></body></html>

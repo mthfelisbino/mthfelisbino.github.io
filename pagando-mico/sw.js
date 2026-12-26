@@ -1,4 +1,4 @@
-const C='mico-3fb9955682',F=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png", "apple-touch-icon.png", "lilita.woff2", "nunito-600.woff2", "nunito-800.woff2"];
+const C='mico-7e6b8340ce',F=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png", "apple-touch-icon.png", "lilita.woff2", "nunito-600.woff2", "nunito-800.woff2"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mico-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // página: rede primeiro, para receber atualização; sem internet, usa a cópia salva

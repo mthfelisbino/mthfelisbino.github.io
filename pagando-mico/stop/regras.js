@@ -14,7 +14,7 @@ const semArtigo=s=>s.replace(/^(o|a|os|as|um|uma) (?=.)/,'');
 const comeca=(s,l)=>{const a=limpa(s),b=l.toLowerCase();return a.replace(/ /g,'').length>1&&(a.startsWith(b)||semArtigo(a).startsWith(b))};
 const chave=s=>semArtigo(limpa(s)).replace(/ /g,'');
 class Partida{
- constructor(envia,d){this.envia=envia;Object.assign(this,{ps:[],fase:'lobby',t:0,fim_:0,prox:0,tops:[...PADRAO],tot:5,seg:90,rod:0,letra:'',usadas:[],tp:0},d)}
+ constructor(envia,d){this.envia=envia;Object.assign(this,{ps:[],fase:'lobby',t:0,fim_:0,prox:0,tops:[...PADRAO],tot:5,seg:90,tec:'jogo',rod:0,letra:'',usadas:[],tp:0},d)}
  guarda(){const {envia,...d}=this;return d}
  // ---------- gente ----------
  ativos(){return this.ps.filter(p=>!p.off)}
@@ -29,14 +29,14 @@ class Partida{
  todos(m){this.ps.forEach(p=>this.manda(p,m))}
  eu(p){this.manda(p,{t:'eu',i:p.i,rod:this.rod,resp:p.resp})}
  cheios(p){return this.tops.filter((_,k)=>comeca(p.resp[k],this.letra)).length}
- pub(){this.n=(this.n||0)+1;this.sujo=false;this.todos({t:'s',n:this.n,f:this.fase,r:Math.max(0,this.fim_-this.t),tops:this.tops,tot:this.tot,seg:this.seg,rod:this.rod,letra:this.letra,parou:this.parou,
+ pub(){this.n=(this.n||0)+1;this.sujo=false;this.todos({t:'s',n:this.n,f:this.fase,r:Math.max(0,this.fim_-this.t),tops:this.tops,tot:this.tot,seg:this.seg,tec:this.tec,rod:this.rod,letra:this.letra,parou:this.parou,
   ps:this.ps.map(p=>({i:p.i,n:p.n,c:p.c,off:p.off,pts:p.pts,rd:p.rd,ok:p.ok,ch:['jogo','parou'].includes(this.fase)?this.cheios(p):0})),
   cf:this.fase==='confere'?{k:this.k,gs:this.julga(this.k),vazios:this.ps.filter(p=>!limpa(p.resp[this.k])).map(p=>p.i)}:null,micos:this.micos})}
  // ---------- fluxo ----------
  vai(f,s){this.fase=f;this.fim_=this.t+s;this.pub()}
  ajusta(m){if(this.fase!=='lobby')return;
   if(Array.isArray(m.tops)){const t=[...new Set(m.tops.map(x=>String(x).trim().slice(0,32)).filter(Boolean))].slice(0,MAX_TOP);if(t.length)this.tops=t}
-  if([3,5,8].includes(m.tot))this.tot=m.tot;if([60,90,120].includes(m.seg))this.seg=m.seg;this.pub()}
+  if([3,5,8].includes(m.tot))this.tot=m.tot;if([60,90,120].includes(m.seg))this.seg=m.seg;if(['jogo','cel'].includes(m.tec))this.tec=m.tec;this.pub()}
  comeca(){if(this.fase!=='lobby'||this.ativos().length<2||this.tops.length<MIN_TOP)return;this.rod=0;this.usadas=[];this.micos=null;this.ps.forEach(p=>p.pts=0);this.rodada()}
  rodada(){this.rod++;this.letra=mistura([...LETRAS].filter(l=>!this.usadas.includes(l)))[0];this.usadas.push(this.letra);this.parou=null;this.votos={};this.k=0;
   this.ps.forEach(p=>{p.resp=[];p.rd=0;p.ok=false;this.eu(p)});this.vai('letra',T_LETRA)}

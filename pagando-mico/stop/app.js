@@ -50,7 +50,7 @@ function entraSala(cod,volta){saindo=false;codigo=cod;if(!S)carrega('Procurando 
  const lim=setTimeout(()=>falha('Não deu para conectar nessa sala. Tenta todo mundo no mesmo Wi-Fi.'),14e3);
  p.on('error',e=>falha(e.type==='peer-unavailable'?'Não achei a sala '+cod+'. Confere o código.':'Sem conexão com o servidor das salas. Tenta de novo.'));
  p.on('open',()=>{if(peer!==p||conn?.p===p)return;const c=conn=p.connect(PRE+cod,{reliable:true,serialization:'json'});c.p=p;
-  c.on('open',()=>{ok=true;clearTimeout(lim);if(volta&&tentando)aviso('Voltou!',1200);tentando=0;recebido=performance.now();sessao('sala',cod);c.send({t:'hi',nome,tok});acorda()});c.on('data',m=>{if(conn===c)receber(m)});
+  c.on('open',()=>{ok=true;clearTimeout(lim);if(volta)aviso('Voltou!',1200);tentando=0;recebido=performance.now();sessao('sala',cod);c.send({t:'hi',nome,tok});acorda()});c.on('data',m=>{if(conn===c)receber(m)});
   c.on('close',()=>{if(!saindo&&conn===c&&peer===p&&S)caiu()})})}
 function caiu(){conn=null;aviso('A conexão caiu. Voltando para a sala...',9e3);tentando=0;entraSala(codigo,true)}
 setInterval(()=>{if(!P&&conn?.open&&S&&!saindo){manda({t:'oi'});if(performance.now()-recebido>8e3)caiu()}},1500);

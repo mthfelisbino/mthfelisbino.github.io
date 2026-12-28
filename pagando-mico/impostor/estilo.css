@@ -1,0 +1,9 @@
+.rosa{background:#ff6f9f}
+.vira{display:grid;gap:8px;place-content:center;justify-items:center;min-height:min(300px,42vh);border-radius:26px;padding:18px;flex:1;max-height:380px}.vira b,.vira p{font:800 18px/1.35 Nunito,sans-serif}.vira>b{font:400 26px "Lilita One",sans-serif}.vira .pic{width:110px}
+.pal{font:400 clamp(40px,13vw,64px)/1.05 "Lilita One",sans-serif;overflow-wrap:anywhere}
+.espia{background:#fff7;box-shadow:none;touch-action:none;-webkit-touch-callout:none;min-height:58px}.espia.on{background:var(--ink);color:#fff;transform:none}
+.ordem{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ordem li{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;text-align:left;background:#fff7;border-radius:16px;padding:8px 10px;overflow-wrap:anywhere;line-height:1.2}.ordem .vez{background:var(--paper);outline:4px solid var(--ink);outline-offset:-4px}
+.ordem b,.ordem small{display:block;font-weight:800}.ordem small{font-size:15px}.ordem i{font-style:normal;opacity:.7}
+.voto{display:grid;grid-template-columns:1fr 1fr;gap:10px}.voto button{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;text-align:left;padding:10px;min-height:76px;overflow-wrap:anywhere}.voto small{display:block;font:800 14px/1.25 Nunito,sans-serif}.voto b{font-weight:400;font-size:19px}.voto .ja{color:#1a7a3f}.voto [aria-pressed=true]{background:var(--ink);color:#fff}.voto [aria-pressed=true] .ja{color:#ffcf1a}
+.chute{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chute button{font-size:18px;padding:8px 10px}
+.rank li{grid-template-columns:48px 1fr auto}.rank b{font-size:20px}

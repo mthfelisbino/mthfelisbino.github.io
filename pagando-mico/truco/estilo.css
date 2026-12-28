@@ -1,0 +1,27 @@
+.azul{background:#6bbcff}
+.mesa{height:100%;min-height:0;gap:8px;padding:calc(8px + var(--st)) 10px calc(10px + var(--sb));overflow:hidden}
+.pla{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;flex:none}.pla div,.pla button{background:#fff6;border-radius:16px;padding:5px 8px;min-height:0;box-shadow:none;line-height:1.1;display:grid;justify-items:center;align-content:center;font-weight:800}.pla small{font:800 13px/1.2 Nunito,sans-serif;overflow-wrap:anywhere}.pla b{font:400 30px/1 "Lilita One",sans-serif}
+.pla .on{background:var(--ink);color:#fff}.pla button{background:var(--sun);padding-inline:14px}.pla div span{display:flex;gap:4px;margin-top:3px}.pla i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;opacity:.55}.pla .g{background:#23a55a;opacity:1}.pla .p{background:#d3123c;opacity:1}.pla .e{background:currentColor;opacity:.6}
+.mio{flex:1;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.mio h2{font-size:clamp(26px,7.4vw,36px)}.cg1{font-size:clamp(44px,13vw,64px)}
+.monte{width:min(36vw,19vh,140px);padding:0;min-height:0;background:none;border-radius:14px;box-shadow:6px 6px 0 #fffdf5,8px 8px 0 var(--ink);margin:4px 0 10px}.monte:disabled{opacity:1}.monte:active{box-shadow:6px 6px 0 #fffdf5,8px 8px 0 var(--ink)}
+.mexe{animation:mx .3s}.mexe.sem{animation:mx .7s infinite}@keyframes mx{20%{transform:translateX(-22px) rotate(-7deg)}50%{transform:translateX(22px) rotate(7deg)}80%{transform:translateX(-10px)}}
+.corta{animation:ct .4s!important}@keyframes ct{50%{transform:translate(70px,-26px) rotate(9deg)}}
+.duas{display:flex;gap:16px;justify-content:center}.duas button{width:min(34vw,19vh,140px);padding:0;min-height:0;background:none;border-radius:12px}
+.grande{width:min(36vw,20vh,150px)}
+/* mesa: três colunas, eu embaixo */
+.feltro{--c:min(17vw,78px,(100cqh - 64px)/4.5);width:100%;height:100%;max-height:460px;background:#1c5fa8;color:#fff;border-radius:26px;box-shadow:inset 0 0 0 5px #0003;display:grid;grid-template:"t t t" 1fr "l c r" auto "b b b" 1fr/1fr auto 1fr;gap:5px;padding:10px 8px;place-items:center}
+.lug{display:grid;justify-items:center;gap:3px;font-weight:800;font-size:14px;line-height:1.15;max-width:100%}.t{grid-area:t}.b{grid-area:b}.l{grid-area:l}.r{grid-area:r}.cen{grid-area:c;display:flex;align-items:center;gap:8px;border:2px dashed #fff6;border-radius:14px;padding:5px 10px 5px 6px;line-height:1.1;font-weight:800;font-size:14px}.cen b{display:block;font:400 34px/1 "Lilita One",sans-serif}
+.ca{width:var(--c);aspect-ratio:100/150;border-radius:8px}.lug .ca{background:#0002}.win{outline:4px solid var(--sun);outline-offset:1px}.nm{padding:3px 9px;border-radius:10px;overflow-wrap:anywhere;max-width:26vw}.lug.vez .nm{background:var(--sun);color:var(--ink)}
+.resto{display:flex;gap:3px;height:12px}.resto i{width:9px;height:12px;border-radius:2px;background:var(--paper);border:1px solid var(--ink)}
+/* carta sempre no meio, nome de um lado e as que faltam do outro */
+.lug.t,.lug.b{width:100%;grid-template-columns:1fr auto 1fr;column-gap:8px;align-items:center}.lug.t .nm,.lug.b .nm{justify-self:end}.lug.t .resto{justify-self:start}
+.lug.l .ca,.lug.r .ca{width:min(var(--c),19vw)}
+.rec{min-height:1.4em;font-weight:800;flex:none;line-height:1.25}
+.ami{display:flex;gap:6px;justify-content:center;align-items:center;flex:none}.ami:empty{display:none}.ami span{width:min(13vw,7.5vh)}.ami small{font-weight:800}
+.hand{margin-top:3px;display:flex;justify-content:center;gap:10px;flex:none}.jog .hand{min-height:min(35vw,17.5vh)}.hand button{width:min(23vw,11.6vh,110px);padding:0;min-height:0;background:none;box-shadow:none;border-radius:11px;transition:transform .15s;align-self:end}.hand button:disabled{opacity:1}.hand [aria-pressed=true]{transform:translateY(-8px);box-shadow:0 0 0 5px var(--ink)}.hand .cg{box-shadow:0 0 0 4px var(--sun)}.hand .cg[aria-pressed=true]{box-shadow:0 0 0 4px var(--sun),0 0 0 8px var(--ink)}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;align-content:end}.ac:empty,.hand:empty,.rec:empty{display:none}.jog .ac{display:grid;min-height:min(116px,18vh)}.ac button{min-height:54px;padding:8px 10px}.ac .larga,.ac p,#pr,#di,#nx{grid-column:1/-1}.ac p{font-weight:800}
+.ord{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:340px;text-align:center;font-size:13px;font-weight:800;line-height:1.3;margin:0 auto 10px}.ord svg{width:36px;margin:1px auto}.ord b{display:block;font-size:15px}
+.folha{position:fixed;inset:0;background:#2f0f45cc;z-index:8;overflow-y:auto;padding:calc(20px + var(--st)) 14px calc(20px + var(--sb));display:grid;place-items:center}.folha .card{max-width:520px;text-align:left}.folha .card h3{text-align:center}
+#grito{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;opacity:0;z-index:7}#grito b{font:400 clamp(80px,27vw,170px)/1 "Lilita One",sans-serif;color:var(--pink);-webkit-text-stroke:10px #fff;paint-order:stroke fill;text-shadow:0 10px 0 var(--ink)}#grito span{font:400 28px "Lilita One",sans-serif;background:var(--ink);color:#fff;border-radius:14px;padding:4px 16px}
+#grito.on{animation:gr 1.5s}@keyframes gr{0%{opacity:0;transform:scale(.3) rotate(-14deg)}14%{opacity:1;transform:scale(1.12) rotate(-7deg)}24%,75%{opacity:1;transform:rotate(-7deg)}100%{opacity:0;transform:rotate(-7deg)}}
+.rank li{grid-template-columns:48px 1fr auto}.rank b{font-size:20px}

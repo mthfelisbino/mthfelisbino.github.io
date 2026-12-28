@@ -2,7 +2,7 @@
 // Tudo vai cifrado com uma chave tirada do código da sala, porque nesses servidores qualquer um pode escutar.
 const SERVIDORES=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const hexa=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),acaso=()=>hexa(crypto.getRandomValues(new Uint8Array(8)));
-async function segredo(cod){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode('pmstop2:'+cod),'PBKDF2',false,['deriveBits']);
+async function segredo(cod){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(JOGO.rede+'2:'+cod),'PBKDF2',false,['deriveBits']);
  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode('pagando-mico-stop'),iterations:1e5,hash:'SHA-256'},k,384));
  return{sala:hexa(b.slice(32)),chave:await crypto.subtle.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])}}
 // cliente MQTT 3.1.1 mínimo, só com o que a sala usa (QoS 0); volta sozinho se cair
@@ -34,7 +34,7 @@ class Ponte{
 class Linha{
  constructor(cod,dono,nova,muda){Object.assign(this,{dono,nova,muda,pontes:new Map(),qs:[],fila:Promise.resolve(),filaR:Promise.resolve(),morta:false});this.eu=dono?'dono':acaso();
   this.ok=globalThis.crypto?.subtle?segredo(cod).then(s=>{if(this.morta)return;this.s=s;this.qs=(window.STOP_LINHAS||SERVIDORES).map(u=>new Mqtt(u,this.top(this.eu),(d,q)=>this.chegou(d,q),(on,q)=>this.mudou(on,q)))}).catch(()=>{}):null}
- top(x){return 'pmstop2/'+this.s.sala+'/'+x}
+ top(x){return JOGO.rede+'2/'+this.s.sala+'/'+x}
  get viva(){return this.qs.some(q=>q.pronto)}
  mudou(on,q){if(this.morta)return;
   if(this.dono){if(on)this.muda?.()}

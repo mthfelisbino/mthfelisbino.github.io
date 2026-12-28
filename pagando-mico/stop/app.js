@@ -1,11 +1,11 @@
-// Telas do Stop e conexão entre os celulares (WebRTC via PeerJS).
+// Telas do Stop e conexão entre os celulares: direto (WebRTC via PeerJS) e por servidor (linha.js), ao mesmo tempo. O primeiro que abrir vale.
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ui=$('#ui');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cofre=st=>(k,v)=>{try{if(v===undefined)return st.getItem('stop-'+k);v===null?st.removeItem('stop-'+k):st.setItem('stop-'+k,v)}catch{return null}};
 let guarda=()=>null;try{guarda=cofre(localStorage)}catch{}
 const le=s=>{try{return JSON.parse(s)}catch{return null}};
-const PRE='pmstop1-',opts=()=>window.STOP_PEER||{};
+const VERSAO=3,PRE='pmstop1-',opts=()=>window.STOP_PEER||{};
 let nome=guarda('nome')||'',mudo=guarda('mudo')==='1';const tok=guarda('tok')||Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);guarda('tok',tok);
 // ---------- som, avisos, tela acesa ----------
 let ac;addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}},true);
@@ -18,9 +18,10 @@ let trava;const acorda=async()=>{try{if(!trava||trava.released)trava=await navig
 const mede=()=>{const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vh',(v?v.height:innerHeight)+'px');r.setProperty('--vt',(v?v.offsetTop:0)+'px')};
 window.visualViewport?.addEventListener('resize',mede);window.visualViewport?.addEventListener('scroll',mede);addEventListener('resize',mede);mede();
 // ---------- conexão ----------
-let P=null,peer=null,conn=null,conns=new Map(),codigo='',S=null,eu=null,relogio=0,recebido=0,tentando=0,saindo=false;
+let P=null,peer=null,linha=null,conn=null,conns=new Map(),codigo='',S=null,eu=null,relogio=0,recebido=0,tentando=0,saindo=false;
 let resp=[],rodResp=0;
 function receber(m){recebido=performance.now();
+ if(m.t==='oi'){if(S&&m.n!==S.n&&S.n>=0)faz('estado');return}
  if(m.t==='nao'){sair();return aviso(m.m,4500)}
  if(m.t==='eu'){eu=m.i;if(m.rod!==rodResp){rodResp=m.rod;const r=le(guarda('resp'));resp=r?.cod===codigo&&r.rod===m.rod?r.v:[...m.resp];if(r&&resp===r.v)envia()}else if(resp.some(Boolean))envia();return}
  if(m.t==='s'){const a=S;S={...m,em:recebido};mudou(a)}}
@@ -35,30 +36,28 @@ function anfitriao(d){P=new Partida((i,m)=>{m=JSON.stringify(m);if(i===P?.dono)q
   if((g+=dt)>1){g=0;guarda('host',JSON.stringify({codigo,em:Date.now(),d:P.guarda()}))}},100);acorda()}
 const SEM='Não deu para abrir a sala. Confere a internet e tenta de novo.';
 function criaSala(d,cod,n=0){saindo=false;if(!n)carrega(d?'Voltando para a sala...':'Abrindo a sala...');codigo=cod||Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVXZ'[Math.floor(Math.random()*22)]).join('');
- const p=peer=new Peer(PRE+codigo,opts());let abriu=false;const falha=t=>{if(abriu||peer!==p||saindo)return;clearTimeout(lim);p.destroy();
+ linha?.fecha();const p=peer=new Peer(PRE+codigo,opts());let abriu=false;const abre=()=>{if(!abriu&&peer===p&&!saindo){abriu=true;clearTimeout(lim);anfitriao(d)}},falha=t=>{if(abriu||peer!==p||saindo)return;if(t&&t!=='unavailable-id')return;clearTimeout(lim);p.destroy();
    if(d?n<25:t==='unavailable-id'&&n<4)return void setTimeout(()=>{if(!saindo&&peer===p)criaSala(d,cod,n+1)},d?2500:0);sair();aviso(SEM,4500)};
  const lim=setTimeout(()=>falha(),15e3);
- p.on('open',()=>{clearTimeout(lim);if(!abriu&&peer===p){abriu=true;anfitriao(d)}});p.on('disconnected',()=>setTimeout(religa,1500));
+ p.on('open',abre);p.on('disconnected',()=>setTimeout(religa,1500));
  p.on('error',e=>falha(e.type));
  const atende=c=>{let q=null;c.visto=performance.now();c.on('data',m=>{c.visto=performance.now();if(!P||!m||typeof m!=='object')return;
    if(m.t==='hi'){if(q||typeof m.tok!=='string')return;const j=P.ps.find(x=>x.tok===m.tok);if(j?.i===P.dono)return;const id=j?j.i:P.prox,v=conns.get(id);conns.set(id,c);if(v&&v!==c)v.close();const r=P.entra(m.nome,m.tok);if(typeof r==='string'){conns.delete(id);c.send({t:'nao',m:r});setTimeout(()=>c.close(),800)}else q=r}
    else if(q&&conns.get(q.i)===c)P.msg(P.ps.find(x=>x.i===q.i),m)});
-  c.on('close',()=>{if(q&&P&&conns.get(q.i)===c){conns.delete(q.i);const x=P.ps.find(x=>x.i===q.i);if(x)P.sai(x)}})};p.on('connection',atende)}
+  c.on('close',()=>{if(q&&P&&conns.get(q.i)===c){conns.delete(q.i);const x=P.ps.find(x=>x.i===q.i);if(x)P.sai(x)}})};p.on('connection',atende);linha=new Linha(codigo,true,atende,abre)}
 const religa=()=>{const p=peer;try{if(!saindo&&p&&!p.destroyed&&p.disconnected)p.reconnect()}catch{}};
-function entraSala(cod,volta){saindo=false;codigo=cod;if(!volta)tentando=semLinha=0;if(!S)carrega('Procurando a sala '+cod+'...',tentando?'Ainda não achei. Confere o código e pede para quem criou deixar o jogo aberto na tela.':'');peer?.destroy();const p=peer=new Peer(opts());let ok=false;
- const falha=(m,mudo)=>{if(peer!==p||ok||saindo)return;clearTimeout(lim);if(mudo&&!S&&++semLinha>1)return isolado(cod);if(++tentando<(S?45:20))return void setTimeout(()=>{if(!saindo&&peer===p)entraSala(cod,true)},1500);sair();aviso(m,4500)};
- const lim=setTimeout(()=>falha('Não deu para conectar nessa sala. Tenta de novo.',true),14e3);
- p.on('error',e=>falha(e.type==='peer-unavailable'?'Não achei a sala '+cod+'. Confere o código.':'Sem conexão com o servidor das salas. Tenta de novo.'));
- let foi=false;p.on('open',()=>{if(peer!==p||foi)return;foi=true;const c=p.connect(PRE+cod,{reliable:true,serialization:'json'});
-  c.on('open',()=>{if(ok||peer!==p)return c.close();ok=true;conn=c;clearTimeout(lim);if(volta)aviso('Voltou!',1200);tentando=0;recebido=performance.now();guarda('sala',JSON.stringify({cod,em:Date.now()}));c.send({t:'hi',nome,tok});acorda()});c.on('data',m=>{if(conn===c)receber(m)});
-  c.on('close',()=>{if(!saindo&&conn===c&&peer===p&&S)caiu()})})}
-let semLinha=0;// a sala existe, mas os dois celulares não conseguem conversar
-function isolado(cod){sair();abre('aqua meio',`<div class="pic">${ape(1,'oh')}</div><h2>Os celulares não se enxergam</h2><p>A sala ${cod} não respondeu. Pode ser o Wi-Fi bloqueando, ou o jogo fechado no celular de quem criou.</p><p><b>O que costuma resolver:</b> quem criou a sala liga o roteador do próprio celular (hotspot), todo mundo entra nele e tenta de novo.</p>${botao('dn','Tentar de novo','go')}${botao('vt','Voltar')}`,{dn:()=>entraSala(cod),vt:inicio})}
+function entraSala(cod,volta){saindo=false;codigo=cod;if(!volta)tentando=0;if(!S)carrega('Procurando a sala '+cod+'...',tentando?'Ainda não achei. Confere o código e pede para quem criou deixar o jogo aberto na tela.':'');peer?.destroy();linha?.fecha();const p=peer=new Peer(opts());let ok=false,motivo='';
+ const lim=setTimeout(()=>{if(peer!==p||ok||saindo)return;const det=`Versão ${VERSAO}. Servidor das salas: ${p.open?'ok':'não'}. Direto: ${motivo||'sem resposta'}. Reserva: ${l.viva?'ok':'não'}.`;if(++tentando<(S?30:3))return entraSala(cod,true);isolado(cod,det)},tentando?14e3:18e3);
+ const usa=c=>{c.on('open',()=>{if(ok||peer!==p||saindo)return c.close();ok=true;conn=c;clearTimeout(lim);if(!(c instanceof Ponte))l.fecha();if(volta)aviso('Voltou!',1200);tentando=0;recebido=performance.now();guarda('sala',JSON.stringify({cod,em:Date.now()}));c.send({t:'hi',nome,tok});acorda()});c.on('data',m=>{if(conn===c)receber(m)});
+  c.on('close',()=>{if(!saindo&&conn===c&&peer===p&&S)caiu()})};
+ const l=linha=new Linha(cod,false,usa);let foi=false;p.on('error',e=>{motivo||=e.type});p.on('open',()=>{if(peer!==p||foi||ok)return;foi=true;usa(p.connect(PRE+cod,{reliable:true,serialization:'json'}))})}
+// nenhum dos caminhos funcionou
+function isolado(cod,det){sair();abre('aqua meio',`<div class="pic">${ape(1,'oh')}</div><h2>Não achei a sala ${cod}</h2><p>Confere o código e vê se o jogo está aberto na tela de quem criou.</p><p>Se estiver tudo certo, tira um print desta tela e manda para quem cuida do jogo.</p><p><small>${esc(det)}</small></p>${botao('dn','Tentar de novo','go')}${botao('vt','Voltar')}`,{dn:()=>entraSala(cod),vt:inicio})}
 function caiu(){conn=null;aviso('A conexão caiu. Voltando para a sala...',9e3);tentando=0;entraSala(codigo,true)}
-let bate=false;setInterval(()=>{if(!P&&conn?.open&&S&&!saindo){if((bate=!bate))manda({t:'oi'});if(performance.now()-recebido>8e3)caiu()}},1500);
+let bate=false;setInterval(()=>{if(!P&&conn?.open&&S&&!saindo){if((bate=!bate))manda({t:'oi'});if(performance.now()-recebido>1e4)caiu()}},1500);
 // quem criou a sala costuma sair para mandar o link; na volta, a linha com o servidor pode ter morrido sem avisar
-let sumiu=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){sumiu=Date.now();return}if(!S)return;acorda();if(P){if(Date.now()-sumiu>4e3)try{peer.disconnected||peer.disconnect()}catch{}religa()}});
-function sair(){saindo=true;clearInterval(relogio);clearTimeout(envT);envT=0;P=null;guarda('host',null);guarda('sala',null);const cs=[...conns.values()],pv=peer,cn=conn;peer=conn=null;cs.forEach(c=>c.open&&c.send({t:'nao',m:'Quem criou a sala encerrou o jogo.'}));conns.clear();setTimeout(()=>{cs.forEach(c=>c.close());cn?.close();pv?.destroy()},400);S=eu=null;resp=[];rodResp=0;tela='';codigo='';inicio();try{trava?.release()}catch{}}
+let sumiu=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){sumiu=Date.now();return}if(!S)return;acorda();if(P){if(Date.now()-sumiu>4e3)try{peer.disconnected||peer.disconnect()}catch{}religa();if(Date.now()-sumiu>4e3)linha?.religa()}});
+function sair(){saindo=true;clearInterval(relogio);clearTimeout(envT);envT=0;P=null;guarda('host',null);guarda('sala',null);const cs=[...conns.values()],pv=peer,cn=conn;peer=conn=null;const li=linha;linha=null;cs.forEach(c=>c.open&&c.send({t:'nao',m:'Quem criou a sala encerrou o jogo.'}));conns.clear();setTimeout(()=>{cs.forEach(c=>c.close());cn?.close();pv?.destroy();li?.fecha()},400);S=eu=null;resp=[];rodResp=0;tela='';codigo='';inicio();try{trava?.release()}catch{}}
 // ---------- telas ----------
 const botao=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`;
 let tela='';
@@ -78,7 +77,7 @@ function inicio(){const cod=(new URLSearchParams(location.search).get('s')||'').
  ${cod?entra+cria:cria+entra}
  <details><summary>Como joga</summary><p>Uma pessoa cria a sala e manda o link. De 2 a ${MAX} pessoas.</p><p>Preencheu todos os tópicos com a letra sorteada, toque em <b>STOP!</b> O resto tem ${GRACA} segundos para terminar a palavra.</p><p>Depois a galera confere junto. Resposta sem vergonha? Toque nela para contestar. Se mais da metade dos outros contestar, não vale.</p><p>Resposta só sua vale 10, repetida vale 5, e se ninguém mais respondeu vale 15. Quem terminar com menos pontos paga mico.</p></details>
  <div class="duo">${botao('som',mudo?'Ligar som':'Desligar som')}<a class="bt" href="../">Outros jogos</a></div>
- <footer>Feito pela <b>HY System</b><br>© 2026 HY System. Todos os direitos reservados.</footer>`,
+ <footer>Feito pela <b>HY System</b><br>© 2026 HY System. Todos os direitos reservados.<br>Stop, versão ${VERSAO}</footer>`,
  {entra(){const c=$('#cod').value.toUpperCase().trim();if(!pegaNome())return;if(!/^[A-Z]{4}$/.test(c))return aviso('O código tem 4 letras.');entraSala(c)},cria(){if(pegaNome())criaSala()},som(){mudo=!mudo;guarda('mudo',mudo?'1':'0');$('#som').textContent=mudo?'Ligar som':'Desligar som'}});
  $('#cod').onkeydown=e=>{if(e.key==='Enter')$('#entra').click()}}
 // ---------- sala ----------

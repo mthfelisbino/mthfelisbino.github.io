@@ -64,6 +64,6 @@ class Partida{
   else if(this.fase==='jogo'&&z)this.vai('parou',1);// tempo acabou: só espera as últimas respostas chegarem
   else if(this.fase==='parou'&&this.t>=this.fim_+.7)this.abreConf(0);
   else if(this.fase==='confere'&&z)this.fechaTopico();
-  this.tp+=dt;if(this.tp>1){this.tp=0;this.todos({t:'oi'})}}
+  this.tp+=dt;if(this.tp>2){this.tp=0;this.todos({t:'oi'})}}
 }
 if(typeof module!=='undefined')module.exports={Partida,comeca,chave,LETRAS,TOPICOS,PADRAO};

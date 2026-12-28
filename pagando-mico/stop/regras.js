@@ -29,7 +29,7 @@ class Partida{
  todos(m){this.ps.forEach(p=>this.manda(p,m))}
  eu(p){this.manda(p,{t:'eu',i:p.i,rod:this.rod,resp:p.resp})}
  cheios(p){return this.tops.filter((_,k)=>comeca(p.resp[k],this.letra)).length}
- pub(){this.todos({t:'s',f:this.fase,r:Math.max(0,this.fim_-this.t),tops:this.tops,tot:this.tot,seg:this.seg,rod:this.rod,letra:this.letra,parou:this.parou,
+ pub(){this.n=(this.n||0)+1;this.sujo=false;this.todos({t:'s',n:this.n,f:this.fase,r:Math.max(0,this.fim_-this.t),tops:this.tops,tot:this.tot,seg:this.seg,rod:this.rod,letra:this.letra,parou:this.parou,
   ps:this.ps.map(p=>({i:p.i,n:p.n,c:p.c,off:p.off,pts:p.pts,rd:p.rd,ok:p.ok,ch:['jogo','parou'].includes(this.fase)?this.cheios(p):0})),
   cf:this.fase==='confere'?{k:this.k,gs:this.julga(this.k),vazios:this.ps.filter(p=>!limpa(p.resp[this.k])).map(p=>p.i)}:null,micos:this.micos})}
  // ---------- fluxo ----------
@@ -54,7 +54,8 @@ class Partida{
  lobby(){this.ps=this.ativos();this.rod=0;this.micos=null;this.ps.forEach(p=>{p.pts=p.rd=0;p.resp=[]});this.vai('lobby',0)}
  // ---------- pedidos ----------
  msg(p,m){if(!p||!m||m.t!=='do')return;const f=this.fase;
-  if(m.a==='resp'&&(f==='jogo'||f==='parou')&&m.rod===this.rod&&Array.isArray(m.v)){const a=this.cheios(p);p.resp=this.tops.map((_,k)=>String(m.v[k]??'').slice(0,40));if(f==='jogo'&&this.cheios(p)!==a)this.pub()}
+  if(m.a==='resp'&&(f==='jogo'||f==='parou')&&m.rod===this.rod&&Array.isArray(m.v)){const a=this.cheios(p);p.resp=this.tops.map((_,k)=>String(m.v[k]??'').slice(0,40));if(f==='jogo'&&this.cheios(p)!==a)this.sujo=true}
+  else if(m.a==='estado'){this.eu(p);this.pub()}
   else if(m.a==='stop'&&f==='jogo'&&this.cheios(p)===this.tops.length){this.parou=p.i;this.vai('parou',GRACA)}
   else if(m.a==='contra'&&f==='confere'&&m.k===this.k){const g=this.julga(m.k).find(g=>g.c===m.c);if(!g||g.letra||g.is.includes(p.i))return;const v=this.votos[m.k+':'+g.c]??=[],j=v.indexOf(p.i);j<0?v.push(p.i):v.splice(j,1);this.pub()}
   else if(m.a==='ok'&&f==='confere'&&m.k===this.k&&!p.ok){p.ok=true;this.pub();this.segue()}
@@ -64,6 +65,7 @@ class Partida{
   else if(this.fase==='jogo'&&z)this.vai('parou',1);// tempo acabou: só espera as últimas respostas chegarem
   else if(this.fase==='parou'&&this.t>=this.fim_+.7)this.abreConf(0);
   else if(this.fase==='confere'&&z)this.fechaTopico();
-  this.tp+=dt;if(this.tp>2){this.tp=0;this.todos({t:'oi'})}}
+  if(this.sujo&&(this.ts=(this.ts||0)+dt)>.5){this.ts=0;this.pub()}
+  this.tp+=dt;if(this.tp>2){this.tp=0;this.todos({t:'oi',n:this.n})}}
 }
 if(typeof module!=='undefined')module.exports={Partida,comeca,chave,LETRAS,TOPICOS,PADRAO};

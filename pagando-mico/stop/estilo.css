@@ -34,17 +34,26 @@ footer{font-size:14px;margin-top:auto;padding-top:8px}
 .tags,.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tags span{background:#2f0f4518;border-radius:12px;padding:5px 11px;font-weight:800;font-size:15px}
 .card button{box-shadow:none;background:#2f0f4518}.card button.go,.card [aria-pressed=true]{background:var(--ink);color:#fff}
 .chips button{font:800 16px/1.15 Nunito,sans-serif;min-height:46px;padding:8px 14px;border-radius:23px}.chips:empty{display:none}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dois{grid-template-columns:1fr 1fr}
 /* letra e rodada */
 .letrao{font-size:min(62vw,300px);line-height:1;color:#fff;text-shadow:0 8px 0 var(--ink)}
 .bum{animation:bum .4s cubic-bezier(.3,1.7,.5,1)}@keyframes bum{from{transform:scale(.4)}}
-.bate{animation:bate .7s infinite}@keyframes bate{50%{transform:scale(1.06)}}
+.bate{animation:bate .7s infinite}.rod .bate{animation-name:pisca}@keyframes pisca{50%{background:#ff7aa6}}@keyframes bate{50%{transform:scale(1.06)}}
 .pula{animation:pula .8s infinite}@keyframes pula{50%{transform:translateY(-10px)}}
 .jogo{background:var(--sun);height:100%;padding:0;gap:0}.jogo>*{max-width:none}
-.barra{display:grid;grid-template-columns:58px 1fr 124px;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:calc(8px + var(--st)) max(12px,calc((100% - 560px)/2)) 8px;flex:none}
+.barra{display:grid;grid-template-columns:58px 1fr 58px;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:calc(8px + var(--st)) max(12px,calc((100% - 560px)/2)) 8px;flex:none}
 .bl{background:var(--sun);color:var(--ink);border-radius:16px;font-size:44px;line-height:54px;height:54px}
 .rel{font-size:32px;line-height:1.05}.rel small{display:block;font-size:17px;overflow-wrap:anywhere}.rel.fim{color:#ff9dbd}
-.barra button{box-shadow:none;font-size:25px;padding:0;height:54px}
+.ct{font:400 24px "Lilita One",sans-serif}
+.rod{flex:none;background:var(--ink);padding:9px max(12px,calc((100% - 560px)/2)) calc(9px + var(--sb))}.rod button{width:100%;min-height:68px;font-size:34px;box-shadow:none;touch-action:none}.rod button:disabled{font-size:22px;background:#6b5279;color:#fff;opacity:1}
+/* teclado do jogo */
+.tec{flex:none;background:var(--ink);padding:0 max(3px,calc((100% - 560px)/2)) calc(6px + var(--sb));touch-action:none}.tec div{display:flex}
+.tec button{flex:1 1 0;background:none;box-shadow:none;border-radius:0;min-height:0;height:clamp(44px,7.4vh,54px);padding:3px;touch-action:none;transform:none}.tec b{display:grid;place-items:center;height:100%;background:var(--paper);border-radius:9px;font:800 21px Nunito,sans-serif;pointer-events:none}
+.tec .ap{flex-grow:1.6}.tec .ap b,.tec .es b{background:#cfc3d8}.tec .es b{font-size:16px}.tec .es{flex-grow:1.5}.tec .px b{background:var(--aqua);font:400 20px "Lilita One",sans-serif}.tec .ap1 b{background:var(--sun)}
+.tx{height:34px;line-height:34px;font-weight:800;font-size:20px;overflow:hidden;white-space:pre;display:flex}.at .tx::after{content:"";flex:none;width:3px;height:24px;margin:5px 0 0 1px;background:var(--ink);animation:cur 1s steps(2) infinite}@keyframes cur{to{opacity:0}}
+.campos label.at{border-color:var(--ink)}
+/* teclado aberto: sobra pouco espaço, então a barra encolhe */
+.baixa .quem{display:none}.baixa .barra{padding-block:calc(5px + var(--st)) 5px}.baixa .bl{font-size:32px;line-height:40px;height:40px}.baixa .rel{font-size:26px}.baixa .rel small{font-size:15px}.baixa .rod{padding-block:7px}.baixa .rod button{min-height:56px}.baixa .campos{padding-block:8px}
 .quem{display:flex;gap:6px;overflow-x:auto;background:var(--ink);color:#fff;padding:0 12px 8px;flex:none;scrollbar-width:none}.quem span{flex:none;background:#fff2;border-radius:10px;padding:2px 9px;font-weight:800;font-size:14px}.quem span:first-child{margin-left:auto}.quem span:last-child{margin-right:auto}.quem i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .campos{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px max(12px,calc((100% - 560px)/2)) calc(20px + var(--sb));display:flex;flex-direction:column;gap:9px}
 .campos label{background:#fff;border-radius:16px;padding:7px 14px 5px;border:3px solid #fff;flex:none;cursor:text}.campos label span{display:block;font-size:14px;line-height:1.2;color:#5a3f6d}.campos input{height:34px;padding:0;border-radius:0;font-size:20px;outline:0;background:none}

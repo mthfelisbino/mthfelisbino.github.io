@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cofre=st=>(k,v)=>{try{if(v===undefined)return st.getItem('stop-'+k);v===null?st.removeItem('stop-'+k):st.setItem('stop-'+k,v)}catch{return null}};
 let guarda=()=>null;try{guarda=cofre(localStorage)}catch{}
 const le=s=>{try{return JSON.parse(s)}catch{return null}};
-const VERSAO=3,PRE='pmstop1-',opts=()=>window.STOP_PEER||{};
+const VERSAO=4,PRE='pmstop1-',opts=()=>window.STOP_PEER||{};
 let nome=guarda('nome')||'',mudo=guarda('mudo')==='1';const tok=guarda('tok')||Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);guarda('tok',tok);
 // ---------- som, avisos, tela acesa ----------
 let ac;addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}},true);
@@ -15,7 +15,7 @@ const toca={ok(){[523,659,784].forEach((f,i)=>nota(f,.15,.12,'triangle',f,i*.1))
 let avT;const aviso=(m,ms=2800)=>{const a=$('#aviso');a.textContent=m;a.classList.add('on');clearTimeout(avT);avT=setTimeout(()=>a.classList.remove('on'),ms)};
 let trava;const acorda=async()=>{try{if(!trava||trava.released)trava=await navigator.wakeLock.request('screen')}catch{}};
 // a tela ocupa só o pedaço acima do teclado
-const mede=()=>{const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vh',(v?v.height:innerHeight)+'px');r.setProperty('--vt',(v?v.offsetTop:0)+'px')};
+const mede=()=>{const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--vh',(v?v.height:innerHeight)+'px');r.setProperty('--vt',(v?v.offsetTop:0)+'px');document.documentElement.classList.toggle('baixa',(v?v.height:innerHeight)<500)};
 window.visualViewport?.addEventListener('resize',mede);window.visualViewport?.addEventListener('scroll',mede);addEventListener('resize',mede);mede();
 // ---------- conexão ----------
 let P=null,peer=null,linha=null,conn=null,conns=new Map(),codigo='',S=null,eu=null,relogio=0,recebido=0,tentando=0,saindo=false;
@@ -84,22 +84,22 @@ function inicio(){const cod=(new URLSearchParams(location.search).get('s')||'').
 const link=()=>location.origin+location.pathname+'?s='+codigo;
 const macs=(ps,f=()=>'')=>ps.map(p=>`<div class="${p.off?'off':''}">${ape(p.c,'ha')}<b>${esc(p.n)}</b>${f(p)}</div>`).join('');
 let meus=[];
-const conf=x=>{P.ajusta(x);guarda('conf',JSON.stringify({tops:P.tops,tot:P.tot,seg:P.seg}))};
+const conf=x=>{P.ajusta(x);guarda('conf',JSON.stringify({tops:P.tops,tot:P.tot,seg:P.seg,tec:P.tec}))};
 function salaTela(){const h=!!P;
  if(tela!=='sala'){tela='sala';const q=qrcode(0,'M');q.addData(link());q.make();
   const ops=(id,vs,un)=>`<div class="seg" id="${id}">${vs.map(v=>`<button data-v="${v}">${v}${un}</button>`).join('')}</div>`;
   abre('sun',`<div class="conv"><div><p>Código da sala</p><div class="cod">${codigo}</div></div><div class="qr" role="img" aria-label="QR code com o link da sala">${q.createSvgTag({scalable:true,margin:0})}</div></div>
   ${botao('chama','Mandar o link para a galera')}<p id="qt"></p><div class="gente" id="gente"></div>
   <div class="card"><h3 id="tt"></h3><div class="tags" id="tags"></div>${h?`<div class="duo">${botao('esc','Escolher')}${botao('sort','Sortear')}</div>`:''}</div>
-  ${h?`<div class="card"><h3>Rodadas</h3>${ops('tot',[3,5,8],'')}<h3>Tempo de cada letra</h3>${ops('seg',[60,90,120],' s')}</div><p>Deixa este celular com o jogo aberto, porque a sala roda nele.</p>`:'<p id="cf"></p>'}
+  ${h?`<div class="card"><h3>Rodadas</h3>${ops('tot',[3,5,8],'')}<h3>Tempo de cada letra</h3>${ops('seg',[60,90,120],' s')}<h3>Teclado</h3><div class="seg dois" id="tec"><button data-v="jogo">Do jogo</button><button data-v="cel">Do celular</button></div><p><small>O do jogo não sugere palavra para ninguém.</small></p></div><p>Deixa este celular com o jogo aberto, porque a sala roda nele.</p>`:'<p id="cf"></p>'}
   ${botao('sai','Sair da sala')}<div class="pe">${h?botao('vai','Começar','go'):'<p><b>Esperando quem criou a sala começar.</b></p>'}</div>`,
   {async chama(){try{if(navigator.share)await navigator.share({title:'Stop',text:'Bora jogar Stop? Sala '+codigo,url:link()});else{await navigator.clipboard.writeText(link());aviso('Link copiado.')}}catch(e){if(e.name!=='AbortError')aviso('Manda este código: '+codigo)}},
    esc:topicosTela,vai:()=>P.comeca(),
    sort(){const g=Object.values(TOPICOS);conf({tops:mistura([...mistura(g[0]).slice(0,4),...mistura([...g[1],...g[2]]).slice(0,2)])})}});saida();
-  if(h)for(const id of ['tot','seg'])$$('#'+id+' button').forEach(b=>b.onclick=()=>conf({[id]:+b.dataset.v}))}
+  if(h)for(const id of ['tot','seg','tec'])$$('#'+id+' button').forEach(b=>b.onclick=()=>conf({[id]:+b.dataset.v||b.dataset.v}))}
  const n=ativos().length;poe('#qt',`<b>${n} de ${MAX} na sala</b>${n<2?'. Falta pelo menos mais uma pessoa.':''}`);poe('#gente',macs(S.ps,p=>p.i===eu?'<small>você</small>':''));
  poe('#tt',S.tops.length+' tópicos');poe('#tags',S.tops.map(t=>`<span>${esc(t)}</span>`).join(''));poe('#cf',`${S.tot} rodadas de até ${S.seg} segundos.`);
- if(h){for(const id of ['tot','seg'])$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S[id]));$('#vai').disabled=n<2||S.tops.length<MIN_TOP}}
+ if(h){for(const id of ['tot','seg','tec'])$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(S[id])));$('#vai').disabled=n<2||S.tops.length<MIN_TOP}}
 function topicosTela(){tela='topicos';let sel=[...S.tops];const pad=Object.values(TOPICOS).flat();meus=[...new Set([...meus,...sel.filter(t=>!pad.includes(t))])];
  const chip=t=>`<button data-t="${esc(t)}">${esc(t)}</button>`;
  abre('aqua',`<h2>Escolha os tópicos</h2><p>Toque para pôr ou tirar. De ${MIN_TOP} a ${MAX_TOP}.</p>
@@ -115,16 +115,29 @@ const resta=()=>S.r-(performance.now()-S.em)/1e3;
 let gira=0;
 function letraTela(){tela='letra';abre('pink meio',`<p><b>Rodada ${S.rod} de ${S.tot}</b></p><p>A letra é</p><div class="letrao" id="lt">?</div><p>${S.tops.map(esc).join(', ')}</p>`);
  clearInterval(gira);let ult='';gira=setInterval(()=>{const e=$('#lt');if(!e||S?.f!=='letra')return clearInterval(gira);if(resta()>1.5){let l;do l=LETRAS[Math.floor(Math.random()*LETRAS.length)];while(l===ult);e.textContent=ult=l;toca.tic()}else{e.textContent=S.letra;e.classList.add('bum');toca.ok();treme(60);clearInterval(gira)}},90)}
-function jogoTela(){if(tela!=='jogo'){tela='jogo';
-  abre('jogo',`<div class="barra"><div class="bl">${S.letra}</div><div class="rel" id="rel" role="timer"></div>${botao('stop','STOP!','hot')}</div><div class="quem" id="pr"></div>
-  <div class="campos">${S.tops.map((t,k)=>`<label data-k="${k}"><span>${esc(t)}</span><input maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="${k<S.tops.length-1?'next':'done'}" value="${esc(resp[k]||'')}"></label>`).join('')}${botao('sai','Sair da sala')}</div>`,
-  {stop(){envia();faz('stop')}});saida();
-  const is=$$('.campos input');is.forEach((e,k)=>{e.oninput=()=>{resp[k]=e.value;for(let j=0;j<k;j++)resp[j]??='';guarda('resp',JSON.stringify({cod:codigo,rod:rodResp,v:resp}));pintaCampos();enviaJa()};
-   e.onfocus=()=>setTimeout(()=>e.isConnected&&e.parentNode.scrollIntoView({block:'center',behavior:'smooth'}),250);
-   e.onkeydown=x=>{if(x.key!=='Enter')return;x.preventDefault();const o=[...is.slice(k+1),...is.slice(0,k)].find(i=>!comeca(i.value,S.letra));o?o.focus():e.blur()}});is[0].focus({preventScroll:true})}
+// teclado do próprio jogo: é o único jeito garantido de ninguém receber sugestão de palavra
+const teclas=['QWERTYUIOP','ASDFGHJKLÇ','ZXCVBNM'].map((r,i)=>`<div>${[...r].map(l=>`<button data-t="${l}"><b>${l}</b></button>`).join('')}${i===2?'<button data-t="apaga" class="ap" aria-label="Apagar"><b>⌫</b></button>':''}</div>`).join('')+'<div><button data-t=" " class="es"><b>espaço</b></button><button data-t="prox" class="px"><b>Próximo</b></button></div>';
+let ativo=0;
+function jogoTela(){if(tela!=='jogo'){tela='jogo';const proprio=S.tec==='jogo'&&matchMedia('(pointer:coarse)').matches;
+  abre('jogo',`<div class="barra"><div class="bl">${S.letra}</div><div class="rel" id="rel" role="timer"></div><div class="ct" id="ct"></div></div><div class="quem" id="pr"></div>
+  <div class="campos">${S.tops.map((t,k)=>`<label data-k="${k}"><span>${esc(t)}</span>${proprio?'<div class="tx"></div>':`<input maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" writingsuggestions="false" enterkeyhint="next" value="${esc(resp[k]||'')}">`}</label>`).join('')}${botao('sai','Sair da sala')}</div><div class="rod">${botao('stop','STOP!','hot')}</div>${proprio?`<div class="tec">${teclas}</div>`:''}`);saida();
+  // vale no encostar do dedo e não tira o foco, para o teclado não fechar e o botão não fugir
+  const st=$('#stop'),para=()=>{if(!st.disabled&&S?.f==='jogo'){envia();faz('stop')}};st.onpointerdown=e=>{e.preventDefault();para()};st.onclick=para;
+  const ls=$$('.campos label'),n=S.tops.length,poeR=(k,v)=>{resp[k]=v;for(let j=0;j<k;j++)resp[j]??='';guarda('resp',JSON.stringify({cod:codigo,rod:rodResp,v:resp}));pintaCampos();enviaJa()},
+   mostra=k=>ls[k].isConnected&&ls[k].scrollIntoView({block:'center',behavior:'smooth'}),proximo=k=>{for(let j=1;j<=n;j++){const q=(k+j)%n;if(q!==k&&!comeca(resp[q],S.letra))return q}return -1};
+  if(proprio){const vai=k=>{ativo=k;pintaCampos();mostra(k)};ls.forEach((l,k)=>l.onclick=()=>vai(k));
+   let rep=0;const solta=()=>clearInterval(rep),apaga=()=>poeR(ativo,(resp[ativo]||'').slice(0,-1)),tc=$('.tec');
+   tc.onpointerdown=e=>{e.preventDefault();const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,v=resp[ativo]||'';treme(8);b.classList.add('ap1');setTimeout(()=>b.classList.remove('ap1'),110);solta();
+     if(t==='apaga'){apaga();const ini=performance.now();rep=setInterval(()=>performance.now()-ini>380&&apaga(),70)}
+     else if(t==='prox'){const q=proximo(ativo);if(q>=0)vai(q)}
+     else if(v.length<40&&!(t===' '&&(!v||v.endsWith(' '))))poeR(ativo,v+(v?t.toLowerCase():t))};
+   tc.onpointerup=tc.onpointercancel=tc.onpointerleave=solta;tc.oncontextmenu=e=>e.preventDefault();
+   vai(Math.max(0,comeca(resp[0],S.letra)?proximo(0):0))}
+  else{const is=$$('.campos input');is.forEach((e,k)=>{e.oninput=()=>poeR(k,e.value);e.onfocus=()=>setTimeout(()=>mostra(k),250);
+    e.onkeydown=x=>{if(x.key!=='Enter')return;x.preventDefault();is[proximo(k)]?.focus()}});is[0].focus({preventScroll:true})}}
  poe('#pr',ativos().filter(p=>p.i!==eu).map(p=>`<span><i style="background:${COL[p.c]}"></i>${esc(p.n)} ${p.ch}/${S.tops.length}</span>`).join(''));pintaCampos();pintaRel()}
-function pintaCampos(){let n=0;$$('.campos label').forEach((l,k)=>{const v=resp[k]||'',b=comeca(v,S.letra);n+=b;l.className=b?'ok':v.trim()&&limpa(v)[0]!==S.letra.toLowerCase()&&limpa(v).length>2?'erro':''});
- const b=$('#stop'),t=S.tops.length;b.disabled=n<t||S.f!=='jogo';b.textContent=n<t?`${n}/${t}`:'STOP!';b.classList.toggle('bate',n===t&&S.f==='jogo')}
+function pintaCampos(){let n=0;$$('.campos label').forEach((l,k)=>{const v=resp[k]||'',b=comeca(v,S.letra);n+=b;const x=l.querySelector('.tx');if(x)x.textContent=v;l.className=(x&&k===ativo?'at ':'')+(b?'ok':v.trim()&&limpa(v)[0]!==S.letra.toLowerCase()&&limpa(v).length>2?'erro':'')});
+ const b=$('#stop'),t=S.tops.length;b.disabled=n<t||S.f!=='jogo';b.textContent=n<t?(t-n>1?`Faltam ${t-n}`:'Falta 1'):'STOP!';$('#ct').textContent=n+'/'+t;b.classList.toggle('bate',n===t&&S.f==='jogo')}
 let ultS=-1;
 function pintaRel(){const e=$('#rel');if(!e||!S)return;const s=Math.max(0,Math.ceil(resta()));if(S.f==='jogo'){e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');e.classList.toggle('fim',s<=10);if(s!==ultS&&s<=5&&s>0)toca.tic()}
  else if(S.f==='parou')e.innerHTML=S.parou!=null?`<small>${S.parou===eu?'Você parou!':esc(quem(S.parou)?.n||'')+' parou!'}</small>${s}`:'Tempo!';ultS=s}

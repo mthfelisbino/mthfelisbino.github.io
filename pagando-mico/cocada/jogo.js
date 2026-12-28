@@ -1,0 +1,5 @@
+// O que a parte comum (../sala/) precisa saber sobre o Cocada. rapido: prefere a conexão direta, que demora menos.
+const JOGO={id:'cocada',rede:'pmcoc',nome:'Cocada',versao:1,max:MAX,cor:'verde',titulo:'Cocada!',Partida,rapido:true,
+ frase:'Cada um no seu celular. Macacos numa ilha, cocos que estouram e a maré subindo. O último de pé ganha.',macacos:()=>ape(0,'ha')+ape(3,'oh')+ape(1,'hm'),
+ falta:n=>n+Math.min(S.robos||0,MAX-n)<2?'Chame mais alguém ou ponha robôs para treinar.':'',
+ como:`<p>De 2 a ${MAX} macacos, com gente ou com robôs.</p><p>Arraste o dedo no lado esquerdo para andar. <b>Coco</b> deixa um coco no chão, que estoura em cruz. <b>Jogar</b> arremessa o coco três casas para a frente, por cima de tudo.</p><p>Quebre as caixas para achar: coco extra, água mais longe, tênis, casco que aguenta uma cocada, e pimenta, que embaralha o controle dos outros.</p><p>Depois de um minuto a maré sobe e a ilha vai sumindo pelas beiradas. No fim, quem ganhou menos rodadas paga mico.</p><p>No computador: setas ou WASD para andar, espaço para o coco e Shift para jogar.</p>`};

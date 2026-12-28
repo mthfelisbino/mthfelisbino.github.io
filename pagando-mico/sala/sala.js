@@ -24,6 +24,7 @@ function receber(m){recebido=performance.now();
  if(m.t==='nao'){sair();return aviso(m.m,4500)}
  if(m.t==='av')return aviso(m.m,3500);
  if(m.t==='eu'){eu=m.i;return JOGO.eu?.(m)}
+ if(m.t!=='s')return JOGO.recebe?.(m);
  if(m.t==='s'){const a=S;S={...m,em:recebido};if(eu==null||!sou())return;if(S.f==='lobby')salaTela();else JOGO.mudou(a)}}
 const manda=m=>{if(P)P.msg(P.ps.find(p=>p.i===eu),m);else if(conn?.open)conn.send(m)};
 const faz=(a,x={})=>manda({t:'do',a,...x});
@@ -47,7 +48,9 @@ function criaSala(d,cod,n=0){saindo=false;if(!n)carrega(d?'Voltando para a sala.
 const religa=()=>{const p=peer;try{if(!saindo&&p&&!p.destroyed&&p.disconnected)p.reconnect()}catch{}};
 function entraSala(cod,volta){saindo=false;codigo=cod;if(!volta)tentando=0;if(!S)carrega('Procurando a sala '+cod+'...',tentando?'Ainda não achei. Confere o código e pede para quem criou deixar o jogo aberto na tela.':'');peer?.destroy();linha?.fecha();const p=peer=new Peer(opts());let ok=false,motivo='';
  const lim=setTimeout(()=>{if(peer!==p||ok||saindo)return;const det=`${JOGO.nome}, versão ${JOGO.versao}. Servidor das salas: ${p.open?'ok':'não'}. Direto: ${motivo||'sem resposta'}. Reserva: ${l.viva?'ok':'não'}.`;if(++tentando<(S?30:3))return entraSala(cod,true);isolado(cod,det)},tentando?14e3:18e3);
- const usa=c=>{c.on('open',()=>{if(ok||peer!==p||saindo)return c.close();ok=true;conn=c;clearTimeout(lim);if(!(c instanceof Ponte))l.fecha();if(volta)aviso('Voltou!',1200);tentando=0;recebido=performance.now();guarda('sala',JSON.stringify({cod,em:Date.now()}));c.send({t:'hi',nome,tok});acorda()});c.on('data',m=>{if(conn===c)receber(m)});
+ const usa=c=>{const entrou=()=>{if(ok||peer!==p||saindo)return c.close();ok=true;conn=c;clearTimeout(lim);if(!(c instanceof Ponte))l.fecha();if(volta)aviso('Voltou!',1200);tentando=0;recebido=performance.now();guarda('sala',JSON.stringify({cod,em:Date.now()}));c.send({t:'hi',nome,tok});acorda()};
+  // jogo rápido espera um pouco pela conexão direta antes de aceitar o caminho por servidor
+  c.on('open',()=>c instanceof Ponte&&JOGO.rapido&&!ok?setTimeout(()=>c.open&&entrou(),2500):entrou());c.on('data',m=>{if(conn===c)receber(m)});
   c.on('close',()=>{if(!saindo&&conn===c&&peer===p&&S)caiu()})};
  const l=linha=new Linha(cod,false,usa);let foi=false;p.on('error',e=>{motivo||=e.type});p.on('open',()=>{if(peer!==p||foi||ok)return;foi=true;usa(p.connect(PRE+cod,{reliable:true,serialization:'json'}))})}
 // nenhum dos caminhos funcionou

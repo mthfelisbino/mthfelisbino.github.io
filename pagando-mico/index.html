@@ -134,7 +134,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventLis
 let novo=false;const troca=()=>{if(novo&&document.getElementById('inst')){novo=false;location.reload()}};
 if('serviceWorker' in navigator){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha){novo=true;troca()}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{const v=()=>g.update().catch(()=>{});document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&v());setInterval(v,6e5)}).catch(()=>{})}
-const casa=window.onHome;window.onHome=()=>{casa();troca();const f=document.querySelector('footer');if(f&&!f.dataset.v){f.dataset.v=1;f.append(document.createElement('br'),'Versão 28/12 18:56')}}}
+const casa=window.onHome;window.onHome=()=>{casa();troca();const f=document.querySelector('footer');if(f&&!f.dataset.v){f.dataset.v=1;f.append(document.createElement('br'),'Versão 28/12 20:32')}}}
 </script>
 <script>
 {
@@ -610,8 +610,10 @@ function trucoCor(solo){solo=solo===1;const T='Truco',K=solo?'trMs':'trM';let wh
   go()}
  setup()}
 
-// jogos em sala, em pastas próprias no site (stop/, impostor/, truco/, parte comum em sala/)
+// jogos em sala, em pastas próprias no site (cocada/, stop/, impostor/, truco/, parte comum em sala/)
+const COCO=`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="round"><path d="M50 10V90M10 50H90"/></g><g stroke="#7fdcf0" stroke-width="6" stroke-linecap="round"><path d="M50 12V88M12 50H88"/></g><circle cx="50" cy="52" r="29" fill="#5d3517"/><circle cx="48" cy="50" r="25" fill="#87532a"/><g fill="#2f0f45"><circle cx="39" cy="43" r="4.5"/><circle cx="57" cy="42" r="4.5"/><circle cx="48" cy="56" r="4.5"/></g><path d="M25 66 36 72 46 65 57 73 70 65" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ONLINE=[
+{t:'Cocada',u:'cocada/',d:'Macacos numa ilha, cocos que estouram e a maré subindo. O último de pé ganha.',n:'2 a 4, com gente ou robôs',bg:'#7fd35c',pic:()=>COCO},
 {t:'Truco',u:'truco/',d:'Cada um vê só as suas cartas. Crie a mesa e mande o link.',n:'2 ou 4 pessoas',bg:TRU,pic:()=>GAMES[0].pic()},
 {t:'Impostor',u:'impostor/',d:'A palavra secreta chega no celular de cada um, e o voto também.',n:'3 a 10 pessoas',bg:IMP,pic:()=>ape(3,'sp',-1)},
 {t:'Stop',u:'stop/',d:'Sai uma letra e todo mundo corre para preencher.',n:'2 a 8 pessoas',bg:'#ffcf1a',pic:()=>PLACA}];
